@@ -62,6 +62,22 @@
   .honest p,.honest li{color:var(--muted);font-size:.97rem}
   footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:.9rem}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  .chatbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 12px 32px rgba(20,32,30,.12)}
+  .chat-head{background:var(--teal);color:#fff;padding:14px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .chat-head small{font-weight:400;opacity:.85}
+  .chat-log{height:340px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:#fbfaf7}
+  .msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:.97rem;line-height:1.45}
+  .msg.bot{background:var(--teal-light);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.user{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .chat-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+  .chat-row input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:999px;font-size:1rem;min-width:0}
+  .chat-row button{border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+  .chat-row button.mic{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+  .chat-row button:disabled{opacity:.5;cursor:not-allowed}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.9rem}
+  .chip:hover{border-color:var(--teal);color:var(--teal)}
   @media (max-width:640px){ .arrow{display:none} .hero{padding:48px 0 36px} }
 </style>
 </head>
@@ -144,6 +160,28 @@
         <div class="step"><b>4 · Confirm</b><p>Offers free slots, the patient picks one, and the booking is confirmed out loud.</p></div>
         <div class="arrow">→</div>
         <div class="step"><b>5 · Log</b><p>Appointment saved, reminder scheduled, full transcript stored for the clinic.</p></div>
+      </div>
+    </section>
+
+
+    <section id="try">
+      <h2>Try Careluma right here</h2>
+      <p class="sub">Talk or type to the demo receptionist for a fictional dental practice. Use the mic button for real speech-to-text in your browser, and turn sound on to hear replies spoken back. This web demo simulates the booking flow; a live clinic pilot runs the full voice pipeline on a real phone number.</p>
+      <div class="chatbox">
+        <div class="chat-head"><span>Careluma demo — BrightSmile Dental</span><small id="voiceState">sound off</small></div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-row">
+          <button class="mic" id="micBtn" type="button" title="Speak">🎙️</button>
+          <input id="chatInput" type="text" placeholder="Type like a patient… e.g. I want to book a cleaning" autocomplete="off">
+          <button id="sendBtn" type="button">Send</button>
+          <button class="mic" id="soundBtn" type="button" title="Toggle spoken replies">🔇</button>
+        </div>
+      </div>
+      <div class="chips">
+        <button class="chip" data-say="I want to book an appointment">Book an appointment</button>
+        <button class="chip" data-say="What are your opening hours?">Opening hours</button>
+        <button class="chip" data-say="How much is a cleaning?">Cleaning price</button>
+        <button class="chip" data-say="I have severe tooth pain and swelling">Emergency example</button>
       </div>
     </section>
 
@@ -239,5 +277,41 @@ for Tuesday, 10 November at 10:30 AM.</span></pre>
   </div>
 </footer>
 
+
+<script>
+(function(){
+  var log=document.getElementById('chatLog'), input=document.getElementById('chatInput');
+  var sound=false, step='start', patient={};
+  function add(text,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;
+    if(who==='bot'&&sound&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.rate=1.02;speechSynthesis.speak(u);}}
+  function bot(t){setTimeout(function(){add(t,'bot')},350)}
+  function reply(raw){
+    var t=raw.toLowerCase();
+    if(/chest pain|can't breathe|cannot breathe|bleeding heavily|unconscious/.test(t)){bot("That sounds like a medical emergency. Please call your local emergency number now — 911 in the US, 999 in the UK. I am also alerting the practice team.");return;}
+    if(/severe|swelling|broken tooth|knocked out/.test(t)&&step==='start'){bot("I'm sorry you're in pain. That needs urgent attention — I can book the next urgent slot today at 4:30 PM with Dr. Lee. May I have your full name?");step='name';patient.reason='urgent dental pain';return;}
+    if(step==='name'){patient.name=raw.trim();bot("Thank you, "+patient.name+". What is your mobile number?");step='phone';return;}
+    if(step==='phone'){patient.phone=raw.trim();bot("Got it. What would you like to come in for — cleaning, check-up, implant consult, or something else?");step='reason';return;}
+    if(step==='reason'){patient.reason=raw.trim();bot("For "+patient.reason+", I have tomorrow at 10:30 AM or 2:00 PM with Dr. Lee. Which works better?");step='slot';return;}
+    if(step==='slot'){patient.slot=raw.trim();bot("Done! "+patient.name+", your "+patient.reason+" appointment is booked for tomorrow at "+patient.slot+". A reminder will be sent to "+patient.phone+" the day before. Anything else?");step='start';return;}
+    if(/hour|open|close|timing/.test(t)){bot("BrightSmile Dental is open Monday to Saturday, 9 AM to 7 PM. After hours, I still answer and can book you in.");return;}
+    if(/price|cost|how much|cleaning/.test(t)){bot("A cleaning and check-up is $120 at this demo practice. Implants and aligners are quoted after a consultation. Would you like me to book a visit?");return;}
+    if(/where|address|location/.test(t)){bot("We're at 12 Maple Street, with parking behind the practice. Shall I book you an appointment?");return;}
+    if(/cancel|reschedule/.test(t)){bot("I can help with that. May I have your full name so I can find your booking?");step='name';return;}
+    if(/book|appointment|cleaning|check|implant|aligner|visit/.test(t)){bot("Of course. May I have your full name, please?");step='name';return;}
+    if(/hello|hi|hey/.test(t)){bot("Hello! I can book, cancel or reschedule appointments, and answer questions about the practice. How can I help?");return;}
+    bot("I can help with booking, cancelling, hours, prices and directions. Try: “I want to book a cleaning tomorrow.”");
+  }
+  function send(){var v=input.value.trim();if(!v)return;add(v,'user');input.value='';reply(v);}
+  document.getElementById('sendBtn').addEventListener('click',send);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){add(c.dataset.say,'user');reply(c.dataset.say);});});
+  var soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click',function(){sound=!sound;soundBtn.textContent=sound?'🔊':'🔇';document.getElementById('voiceState').textContent=sound?'sound on':'sound off';if(!sound&&window.speechSynthesis)speechSynthesis.cancel();});
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, micBtn=document.getElementById('micBtn');
+  if(!SR){micBtn.disabled=true;micBtn.title='Speech recognition not supported in this browser — try Chrome';}
+  else{micBtn.addEventListener('click',function(){var r=new SR();r.lang='en-US';r.interimResults=false;micBtn.textContent='●';r.onresult=function(e){var v=e.results[0][0].transcript;add(v,'user');reply(v);};r.onend=function(){micBtn.textContent='🎙️';};r.onerror=function(){micBtn.textContent='🎙️';bot('I could not hear that clearly — please try again or type.');};r.start();});}
+  bot("Hello, thank you for calling BrightSmile Dental. I'm Careluma, the practice's AI receptionist. How can I help you today?");
+})();
+</script>
 </body>
 </html>
