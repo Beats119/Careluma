@@ -15,6 +15,7 @@ import sys
 import threading
 import uuid
 from datetime import UTC, timedelta
+from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -36,6 +37,7 @@ pytestmark = pytest.mark.skipif(
     reason="no Postgres server at TEST_DATABASE_URL — "
            "start it with scripts/local_postgres.sh")
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = pg_test_url()
 DB_NAME = "clinic_step1_test"
 APP_ROLE_PASSWORD = "test-app-password"
@@ -363,7 +365,7 @@ def test_alembic_upgrade_head_creates_schema():
     try:
         result = subprocess.run(
             [sys.executable, "-m", "alembic", "upgrade", "head"],
-            cwd="/home/hatch/workspace/clinic-voice-receptionist",
+            cwd=str(REPO_ROOT),
             env={**dict(os.environ), "DATABASE_URL": url},
             capture_output=True, text=True, timeout=120, check=False)
         assert result.returncode == 0, result.stdout + result.stderr

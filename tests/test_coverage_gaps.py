@@ -11,10 +11,13 @@ import sqlite3
 import subprocess
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 from receptionist.adapters import StubLlm
 from receptionist.app import create_app
@@ -397,7 +400,7 @@ def test_demo_module_entry_point(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "receptionist.demo", "--config", str(cfg),
          "--scenario", "faq"],
-        cwd="/home/hatch/workspace/clinic-voice-receptionist",
+        cwd=str(REPO_ROOT),
         capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0
     assert "Call outcome: faq_answered" in result.stdout
@@ -408,7 +411,7 @@ def test_cli_module_entry_point(tmp_path):
     result = subprocess.run(
         [sys.executable, "-m", "receptionist.cli", "--config", str(cfg),
          "reminders"],
-        cwd="/home/hatch/workspace/clinic-voice-receptionist",
+        cwd=str(REPO_ROOT),
         capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0
     assert "No reminders due." in result.stdout
