@@ -1,0 +1,5 @@
+# Caddy reverse proxy for the VPS deploy. Replace example.invalid with
+# the clinic's real domain; Caddy issues TLS automatically.
+example.invalid {
+    reverse_proxy api:8000
+}
