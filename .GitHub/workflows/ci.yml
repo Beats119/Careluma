@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        # ruff is installed from requirements-dev.txt above, so it is
+        # always available in CI. Locally, install the dev
+        # requirements first; `ruff check` is skipped if it is absent.
+        run: ruff check receptionist tests
+      - name: Test with coverage
+        run: >-
+          python -m pytest tests/
+          --cov=receptionist --cov-report=term-missing
+          --cov-fail-under=90
+          
