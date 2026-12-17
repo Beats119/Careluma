@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import socket
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -34,7 +35,6 @@ PG = pytest.mark.skipif(not pg_server_available(),
                                "(scripts/local_postgres.sh)")
 DB_NAME = "clinic_step5_load"
 ROOT = Path(__file__).resolve().parent.parent
-VENV_BIN = ROOT / ".venv" / "bin"
 
 
 def _free_port() -> int:
@@ -58,7 +58,7 @@ def _live_server(url: str, port: int):
         if key.lower().endswith("_proxy") or key.lower() == "no_proxy":
             env.pop(key, None)
     proc = subprocess.Popen(
-        [str(VENV_BIN / "uvicorn"), "receptionist.app:app",
+        [sys.executable, "-m", "uvicorn", "receptionist.app:app",
          "--host", "127.0.0.1", "--port", str(port)],
         cwd=str(ROOT), env=env,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
