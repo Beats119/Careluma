@@ -1,0 +1,89 @@
+# Clinic Voice Receptionist — configuration
+# Copy this file and edit the clinic section for each customer.
+# Environment variables override these values (see receptionist/config.py):
+#   CLINIC_DB_PATH, LLM_PROVIDER, OLLAMA_BASE_URL, OLLAMA_MODEL
+
+clinic:
+  name: "Sunrise Family Clinic"
+  phone: "+91 98765 43210"
+  address: "12 MG Road, Indiranagar, Bengaluru 560038"
+  hours: "Monday to Saturday, 9:00 AM to 7:00 PM. Closed on Sundays."
+  consultation_fee: "Rs. 500 for a general consultation"
+  doctors:
+    - name: "Dr. Ananya Rao"
+      specialty: "General Physician"
+    - name: "Dr. Vikram Shah"
+      specialty: "Pediatrician"
+  services:
+    - "General consultation"
+    - "Vaccination"
+    - "Blood tests"
+    - "ECG"
+    - "Full health checkup"
+  slot_minutes: 30
+  work_start: "09:00"
+  work_end: "19:00"
+  # Python weekday numbers: 0 = Monday ... 6 = Sunday. Mon-Sat open.
+  working_days: [0, 1, 2, 3, 4, 5]
+  # IANA timezone for everything patients see. Appointments are
+  # stored as UTC in the database and shown in this zone.
+  timezone: "Asia/Kolkata"
+  # country: "IN"          # US/UK/CA/AU/AE for foreign pilots
+  # disclosure_enabled: true   # AI+recording disclosure (default on)
+  # retention_days: 90     # call-log retention; default = country (90)
+
+llm:
+  # "stub" = deterministic, offline, zero credentials (default, demo-safe).
+  # "ollama" = local Ollama server, no API key needed.
+  # "gemini" = Gemini Flash-Lite API primary, Ollama Qwen fallback.
+  provider: "stub"
+  ollama_base_url: "http://localhost:11434"
+  # Qwen 2.5 14B is the configured local fallback; llama3.1 stays selectable.
+  ollama_model: "qwen2.5:14b"
+  # Gemini model ID — re-check at deploy time (IDs move fast).
+  gemini_model: "gemini-2.5-flash-lite"
+  timeout_s: 60
+
+voice:
+  # STT: "stub" (typed text IS the transcript) | "sarvam" | "deepgram".
+  # TTS: "stub" (text IS the audio) | "sarvam" | "kokoro".
+  # Keys come from the environment only (SARVAM_API_KEY, DEEPGRAM_API_KEY,
+  # GEMINI_API_KEY) — never from this file. Unset key = "not configured"
+  # and the pipeline falls back to the stub; a call never crashes.
+  stt_provider: "stub"
+  tts_provider: "stub"
+  sarvam_stt_model: "saaras:v4"
+  sarvam_tts_model: "bulbul:v4-flash"
+  deepgram_model: "nova-3"
+  kokoro_voice: "af_heart"
+
+plivo:
+  # PLIVO_AUTH_TOKEN / PLIVO_AUTH_ID from the environment only.
+  # verify_signature: true = reject webhooks whose X-Plivo-Signature-V3
+  # does not verify (only enforceable once a token is configured).
+  verify_signature: true
+  # Public wss:// URL for Plivo media streams (env PLIVO_STREAM_URL).
+  stream_url: null
+
+mcp:
+  # MCP server (clinic tools for external LLM clients), standalone on
+  # this host/port — see receptionist/mcp_server.py.
+  enabled: true
+  host: "127.0.0.1"
+  port: 8001
+
+reminders:
+  # Remind patients this many hours before their appointment.
+  lead_hours: 24
+
+database:
+  path: "data/clinic.db"
+
+twilio:
+  # TWILIO_AUTH_TOKEN from the environment only. When set,
+  # X-Twilio-Signature is verified on /voice webhooks.
+  verify_signature: true
+
+# stripe: readiness stub only — STRIPE_SECRET_KEY /
+# STRIPE_WEBHOOK_SECRET from the environment; presence is reported
+# in /api/readiness, no charges are created.

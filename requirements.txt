@@ -1,0 +1,42 @@
+fastapi==0.162.2
+uvicorn==0.54.0
+pydantic==2.14.3
+pyyaml==6.0.3
+httpx==0.28.1
+python-multipart==0.0.33
+pytest==9.2.0
+SQLAlchemy==2.1.8
+psycopg[binary]==3.2.12
+alembic==1.17.2
+python-jose[cryptography]==3.5.0
+bcrypt==4.3.0
+slowapi==0.1.9
+# -- Step 2: voice pipeline (Pipecat) + MCP + LLM -------------------------
+# Pipecat 1.16.0 (BSD-2-Clause): streaming voice pipeline, Plivo
+# serializer, Sarvam/Deepgram/Kokoro/Google/Ollama services.
+pipecat-ai==1.16.0
+# Sarvam Python SDK (needed by Pipecat's Sarvam STT service; the
+# TTS service and our own REST adapters use httpx directly).
+sarvamai==0.1.46
+# Deepgram Python SDK (needed by Pipecat's Deepgram STT service).
+deepgram-sdk==7.19.0
+# Kokoro-82M TTS (Apache-2.0, CPU): onnxruntime + phonemizer.
+kokoro-onnx==0.6.1
+# Gemini (google-genai SDK) + google-api-core (needed by Pipecat's
+# Google LLM service).
+google-genai==3.3.0
+google-api-core==2.44.0
+# MCP server (open-source Python SDK, v2 API: MCPServer).
+mcp==2.3.0
+# -- Step 4: Razorpay billing --------------------------------------------
+# Official Razorpay Python SDK (2.0.1): subscriptions + webhook
+# signature verification. The billing module is written so the SDK
+# client is injectable — tests use a fake and never touch the
+# network. If the SDK ever becomes unavailable, the same REST calls
+# can be made over httpx (see receptionist/billing.py).
+razorpay==2.0.1
+# -- Step 5: monitoring ----------------------------------------------------
+# Prometheus metrics (Apache-2.0): /metrics endpoint.
+prometheus-client==0.26.0
+# Sentry error reporting (BSD-3-Clause): env-gated, off without a DSN.
+sentry-sdk==2.75.0

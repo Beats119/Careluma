@@ -1,0 +1,15 @@
+# Prometheus scrape config (Step 5). The API exposes /metrics on
+# port 8000; Prometheus scrapes it every 15s. In production the
+# API's /metrics endpoint must be reachable only from the monitoring
+# network (see SECURITY.md) — Prometheus runs on the same Docker
+# network, so it needs no public route.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: clinic-api
+    static_configs:
+      - targets: ["api:8000"]
+
+rule_files:
+  - /etc/prometheus/alerts.yml

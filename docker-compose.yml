@@ -1,0 +1,127 @@
+# Deployment artifact for the VPS (Mumbai/Bengaluru) — Step 1.
+# NOT run on the build VM: there is no Docker there. Validate on the
+# VPS with `docker compose up -d` and `docker compose ps`.
+#
+# Services: api (FastAPI), postgres (16), redis (7, reminders +
+# future Redis-backed rate limits), caddy (TLS reverse proxy).
+# The voice worker, Next.js UI, Razorpay and WhatsApp arrive in later
+# steps and get their own services here.
+#
+# First run on the VPS (as the operator, secrets from the environment):
+#   export POSTGRES_PASSWORD=... APP_DB_PASSWORD=... JWT_SECRET=...
+#   docker compose up -d postgres redis
+#   docker compose run --rm api python -m scripts.provision_postgres
+#   docker compose up -d
+#
+# The API connects as the restricted `receptionist_app` role, not as
+# the owner — that is what makes the RLS policies bite in production.
+# Provisioning (schema + role + seed clinic) runs as the owner, via
+# the one-off provision command above.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: clinic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clinic"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://receptionist_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD}@postgres:5432/clinic
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      REDIS_URL: redis://redis:6379/0
+      # Step 5: Sentry is off without a DSN; CORS defaults to
+      # same-origin + localhost:3000 dev (see SECURITY.md).
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn receptionist.app:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+
+  # -- Step 5: monitoring (Prometheus + Grafana + Uptime Kuma) --------
+  # All three are open-source and self-hosted on the same VPS.
+  # Prometheus scrapes the API's /metrics (same Docker network, no
+  # public route); Grafana serves the provisioned dashboard in
+  # monitoring/grafana/dashboard.json; Uptime Kuma checks the public
+  # endpoints listed in monitoring/uptime-kuma-monitors.json.
+  prometheus:
+    image: prom/prometheus:v3.6.0
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheusdata:/prometheus
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/dashboard.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboard.json:/etc/grafana/provisioning/dashboards/dashboard.json:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    volumes:
+      - uptimekumadata:/app/data
+    ports:
+      - "127.0.0.1:3001:3001"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  caddyconfig:
+  prometheusdata:
+  grafanadata:
+  uptimekumadata:

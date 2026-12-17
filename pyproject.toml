@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinic-voice-receptionist"
+version = "1.2.1"
+description = "AI voice receptionist for small clinics"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+# No explicit lint select: CI runs plain `ruff check`, i.e. ruff's
+# defaults. Intentional blind catches carry an explicit
+# `# noqa: BLE001` plus a comment saying why — patient data must
+# never be swallowed silently.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["receptionist"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

@@ -1,0 +1,125 @@
+"""STT benchmark fixtures: 50 Hindi/Hinglish booking utterances.
+
+Each fixture is what a patient might actually say on a call to the
+clinic, with the exact transcript a perfect STT would return.
+Categories cover the hard parts of clinic calls: Indian names,
+dates/times in both languages, doctor names, symptoms, and
+Hinglish code-switching (the case the research report says Sarvam
+wins and Whisper loses).
+
+``audio`` is null: the harness takes audio from ``--audio-dir``
+(``<id>.wav`` per fixture, recorded on a phone or generated) for
+live runs. Without an audio dir the harness uses the fixture text
+itself as mock audio (UTF-8 bytes) — that only works for the stub /
+fake adapters, and the report says so. A WER measured on mock audio
+is a harness self-test, not a provider verdict.
+"""
+
+FIXTURES = [
+    # -- booking intent (10) -------------------------------------------
+    {"id": "b01", "category": "booking", "language": "en-IN",
+     "text": "I would like to book an appointment"},
+    {"id": "b02", "category": "booking", "language": "hi-IN",
+     "text": "Mujhe appointment book karni hai"},
+    {"id": "b03", "category": "booking", "language": "en-IN",
+     "text": "I need to see a doctor tomorrow"},
+    {"id": "b04", "category": "booking", "language": "hi-IN",
+     "text": "Kal subah doctor se milna hai"},
+    {"id": "b05", "category": "booking", "language": "en-IN",
+     "text": "Can I schedule a visit for Friday"},
+    {"id": "b06", "category": "booking", "language": "hi-IN",
+     "text": "Doctor ke paas appointment chahiye"},
+    {"id": "b07", "category": "booking", "language": "en-IN",
+     "text": "I want to consult a general physician"},
+    {"id": "b08", "category": "booking", "language": "hi-IN",
+     "text": "Mujhe kal checkup karwana hai"},
+    {"id": "b09", "category": "booking", "language": "en-IN",
+     "text": "Please book me in for next week"},
+    {"id": "b10", "category": "booking", "language": "hi-IN",
+     "text": "Aaj shaam ko appointment milegi kya"},
+    # -- patient names (8) ----------------------------------------------
+    {"id": "n01", "category": "name", "language": "en-IN",
+     "text": "Riya Sharma"},
+    {"id": "n02", "category": "name", "language": "en-IN",
+     "text": "Aarav Patel"},
+    {"id": "n03", "category": "name", "language": "hi-IN",
+     "text": "Mera naam Priya Nair hai"},
+    {"id": "n04", "category": "name", "language": "en-IN",
+     "text": "My name is Arjun Mehta"},
+    {"id": "n05", "category": "name", "language": "hi-IN",
+     "text": "Suresh Kumar Yadav"},
+    {"id": "n06", "category": "name", "language": "en-IN",
+     "text": "Kavya Reddy"},
+    {"id": "n07", "category": "name", "language": "hi-IN",
+     "text": "Mera naam Ananya Iyer hai"},
+    {"id": "n08", "category": "name", "language": "en-IN",
+     "text": "Vikram Singh Chauhan"},
+    # -- dates and times (10) -------------------------------------------
+    {"id": "d01", "category": "date_time", "language": "en-IN",
+     "text": "tomorrow at ten thirty"},
+    {"id": "d02", "category": "date_time", "language": "hi-IN",
+     "text": "kal dopahar chaar baje"},
+    {"id": "d03", "category": "date_time", "language": "en-IN",
+     "text": "next Monday at eleven o clock"},
+    {"id": "d04", "category": "date_time", "language": "hi-IN",
+     "text": "aaj shaam paanch baje"},
+    {"id": "d05", "category": "date_time", "language": "en-IN",
+     "text": "Friday at four pm"},
+    {"id": "d06", "category": "date_time", "language": "hi-IN",
+     "text": "parson subah nau baje"},
+    {"id": "d07", "category": "date_time", "language": "en-IN",
+     "text": "tomorrow morning at nine thirty"},
+    {"id": "d08", "category": "date_time", "language": "hi-IN",
+     "text": "agle hafte Budhwar ko"},
+    {"id": "d09", "category": "date_time", "language": "en-IN",
+     "text": "today at twelve fifteen"},
+    {"id": "d10", "category": "date_time", "language": "hi-IN",
+     "text": "shaniwar dopahar do baje"},
+    # -- doctor names (6) ------------------------------------------------
+    {"id": "dr01", "category": "doctor", "language": "en-IN",
+     "text": "I want to see Doctor Ananya Rao"},
+    {"id": "dr02", "category": "doctor", "language": "hi-IN",
+     "text": "Dr Vikram Shah se milna hai"},
+    {"id": "dr03", "category": "doctor", "language": "en-IN",
+     "text": "Is the pediatrician available tomorrow"},
+    {"id": "dr04", "category": "doctor", "language": "hi-IN",
+     "text": "General physician se checkup karwana hai"},
+    {"id": "dr05", "category": "doctor", "language": "en-IN",
+     "text": "Doctor Rao is my regular doctor"},
+    {"id": "dr06", "category": "doctor", "language": "hi-IN",
+     "text": "Bacchon ke doctor se milna hai"},
+    # -- symptoms / reasons (8) ------------------------------------------
+    {"id": "s01", "category": "symptom", "language": "en-IN",
+     "text": "Fever and cough for two days"},
+    {"id": "s02", "category": "symptom", "language": "hi-IN",
+     "text": "Mujhe bukhaar hai do din se"},
+    {"id": "s03", "category": "symptom", "language": "en-IN",
+     "text": "My stomach has been hurting since morning"},
+    {"id": "s04", "category": "symptom", "language": "hi-IN",
+     "text": "Pet dard ho raha hai"},
+    {"id": "s05", "category": "symptom", "language": "en-IN",
+     "text": "I need a vaccination for my child"},
+    {"id": "s06", "category": "symptom", "language": "hi-IN",
+     "text": "Bacche ko teeka lagwana hai"},
+    {"id": "s07", "category": "symptom", "language": "en-IN",
+     "text": "Blood test karwana hai"},
+    {"id": "s08", "category": "symptom", "language": "hi-IN",
+     "text": "Sir mein dard hai kal se"},
+    # -- code-switching (8) ----------------------------------------------
+    {"id": "c01", "category": "code_switch", "language": "hi-IN",
+     "text": "Mujhe kal ten thirty baje Dr Rao se appointment chahiye"},
+    {"id": "c02", "category": "code_switch", "language": "hi-IN",
+     "text": "I need to reschedule my appointment to Friday"},
+    {"id": "c03", "category": "code_switch", "language": "hi-IN",
+     "text": "Mera appointment cancel karna hai please"},
+    {"id": "c04", "category": "code_switch", "language": "hi-IN",
+     "text": "Doctor ko dikhana hai, fever hai mujhe"},
+    {"id": "c05", "category": "code_switch", "language": "hi-IN",
+     "text": "What are your clinic timings, aap kab khulte ho"},
+    {"id": "c06", "category": "code_switch", "language": "hi-IN",
+     "text": "Mujhe vaccination ke liye slot book karna hai"},
+    {"id": "c07", "category": "code_switch", "language": "hi-IN",
+     "text": "Please meri appointment Monday ko shift kar dijiye"},
+    {"id": "c08", "category": "code_switch", "language": "hi-IN",
+     "text": "Consultation fee kitni hai, how much does it cost"},
+]

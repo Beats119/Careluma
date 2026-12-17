@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens — Clinic Voice Receptionist dashboard + landing.
+ * One coherent colour system, not default-blue-everything:
+ * deep indigo is the brand/action colour, emerald marks healthy /
+ * answered states, amber marks attention, rose marks errors /
+ * cancellations. Neutrals are warm (stone) so the UI reads like a
+ * clinic product, not a developer tool. Dark mode is class-based
+ * (.dark on <html>, toggled from the dashboard header) so the
+ * choice is the user's, not the OS default.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+:root {
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff;
+  --secondary-foreground: #3730a3;
+  --muted: #f5f5f4;
+  --muted-foreground: #78716c;
+  --accent: #0d9488;
+  --accent-foreground: #ffffff;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+  --ring: #4f46e5;
+  --radius: 0.75rem;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.dark {
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --card: #1c1917;
+  --card-foreground: #fafaf9;
+  --primary: #818cf8;
+  --primary-foreground: #1e1b4b;
+  --secondary: #312e81;
+  --secondary-foreground: #e0e7ff;
+  --muted: #292524;
+  --muted-foreground: #a8a29e;
+  --accent: #2dd4bf;
+  --accent-foreground: #042f2e;
+  --destructive: #fb7185;
+  --destructive-foreground: #4c0519;
+  --border: #44403c;
+  --input: #44403c;
+  --ring: #818cf8;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

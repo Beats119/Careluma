@@ -1,0 +1,12 @@
+# Development tools (linting + coverage + audit + load test). Runtime
+# deps stay in requirements.txt; install both for development and CI:
+#   pip install -r requirements.txt -r requirements-dev.txt
+ruff==0.17.4
+pytest-cov==7.1.0
+pgserver==0.1.4
+# Security audit (Step 5): pip-audit checks requirements.txt against
+# the Python vulnerability database (pip-audit 2.10.1).
+pip-audit==2.10.1
+# Load testing (Step 5): Locust, open-source. Only used by
+# scripts/load_test.sh and scripts/locustfile.py — never at runtime.
+locust==2.47.0

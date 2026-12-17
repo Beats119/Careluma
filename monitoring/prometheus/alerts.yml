@@ -1,0 +1,85 @@
+# Alerting rules (Step 5). Thresholds are starting points for a
+# single-clinic pilot — tune them after the first week of real
+# traffic, when the baselines are known. Alerts go to Alertmanager
+# (not bundled here — wire it to the operator's email/WhatsApp in
+# production; until then, Grafana shows the same rules as firing).
+groups:
+  - name: clinic-receptionist
+    rules:
+      - alert: HighCallFailureRate
+        expr: |
+          sum by (outcome) (rate(call_outcomes_total{outcome=~"failed|error"}[10m]))
+          / sum(rate(call_outcomes_total[10m])) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 10% of calls are failing (10m window)"
+
+      - alert: HighHttpErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx rate above 5% (5m window)"
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[10m]))) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p95 latency above 2s (10m window)"
+
+      - alert: HighVoiceLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(stt_latency_seconds_bucket[10m]))) > 3
+          or
+          histogram_quantile(0.95, sum by (le) (rate(tts_latency_seconds_bucket[10m]))) > 3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "STT or TTS p95 latency above 3s (10m window)"
+
+      - alert: WebhookFailures
+        expr: |
+          sum by (provider) (rate(webhook_total{status="failure"}[10m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Webhook failures above 0.05/s for a provider (10m)"
+
+      - alert: BookingConflictsSpike
+        expr: |
+          rate(booking_conflicts_total[10m]) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Double-booking conflicts above 0.5/s — check the slot race"
+
+      - alert: PostgresDiskHigh
+        # Node exporter is not bundled here; this rule expects a
+        # node_exporter on the host (or the VPS provider's disk
+        # alert). Keep the threshold: page at 80% full.
+        expr: |
+          (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.2
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Postgres host disk more than 80% full"
+
+      - alert: ApiDown
+        expr: up{job="clinic-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Clinic API is not answering Prometheus scrapes"
