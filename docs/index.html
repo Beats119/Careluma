@@ -289,10 +289,17 @@ for Tuesday, 10 November at 10:30 AM.</span></pre>
     var t=raw.toLowerCase();
     if(/chest pain|can't breathe|cannot breathe|bleeding heavily|unconscious/.test(t)){bot("That sounds like a medical emergency. Please call your local emergency number now — 911 in the US, 999 in the UK. I am also alerting the practice team.");return;}
     if(/severe|swelling|broken tooth|knocked out/.test(t)&&step==='start'){bot("I'm sorry you're in pain. That needs urgent attention — I can book the next urgent slot today at 4:30 PM with Dr. Lee. May I have your full name?");step='name';patient.reason='urgent dental pain';return;}
-    if(step==='name'){patient.name=raw.trim();bot("Thank you, "+patient.name+". What is your mobile number?");step='phone';return;}
-    if(step==='phone'){patient.phone=raw.trim();bot("Got it. What would you like to come in for — cleaning, check-up, implant consult, or something else?");step='reason';return;}
+    var resume={name:"May I have your full name?",phone:"What is your mobile number?",reason:"What would you like to come in for?",slot:"Tomorrow at 10:30 AM or 2:00 PM — which works better?"};
+    if(step!=='start'&&/\?|how much|price|cost|hours|open|close|where|address/.test(t)){
+      if(/how much|price|cost/.test(t))bot("A cleaning and check-up is $120 at this demo practice. Implants and aligners are quoted after a consultation.");
+      else if(/hour|open|close/.test(t))bot("We're open Monday to Saturday, 9 AM to 7 PM.");
+      else if(/where|address/.test(t))bot("We're at 12 Maple Street, with parking behind the practice.");
+      else bot("Good question — in the live version I'd answer that from the practice's own details.");
+      setTimeout(function(){bot("Back to your booking: "+resume[step])},900);return;}
+    if(step==='name'){if(raw.trim().split(/\s+/).length>4){bot("Sorry, I didn't catch that as a name. May I have your full name?");return;}patient.name=raw.trim();bot("Thank you, "+patient.name+". What is your mobile number?");step='phone';return;}
+    if(step==='phone'){if((raw.replace(/\D/g,'').length)<7){bot("That number looks too short — could you share your full mobile number?");return;}patient.phone=raw.trim();bot("Got it. What would you like to come in for — cleaning, check-up, implant consult, or something else?");step='reason';return;}
     if(step==='reason'){patient.reason=raw.trim();bot("For "+patient.reason+", I have tomorrow at 10:30 AM or 2:00 PM with Dr. Lee. Which works better?");step='slot';return;}
-    if(step==='slot'){patient.slot=raw.trim();bot("Done! "+patient.name+", your "+patient.reason+" appointment is booked for tomorrow at "+patient.slot+". A reminder will be sent to "+patient.phone+" the day before. Anything else?");step='start';return;}
+    if(step==='slot'){if(!/10|2|morning|afternoon|first|second/.test(t)){bot("I have tomorrow at 10:30 AM or 2:00 PM — which one shall I book?");return;}patient.slot=/2|afternoon|second/.test(t)?'2:00 PM':'10:30 AM';bot("Done! "+patient.name+", your "+patient.reason+" appointment is booked for tomorrow at "+patient.slot+". A reminder will be sent to "+patient.phone+" the day before. Anything else?");step='start';patient={};return;}
     if(/hour|open|close|timing/.test(t)){bot("BrightSmile Dental is open Monday to Saturday, 9 AM to 7 PM. After hours, I still answer and can book you in.");return;}
     if(/price|cost|how much|cleaning/.test(t)){bot("A cleaning and check-up is $120 at this demo practice. Implants and aligners are quoted after a consultation. Would you like me to book a visit?");return;}
     if(/where|address|location/.test(t)){bot("We're at 12 Maple Street, with parking behind the practice. Shall I book you an appointment?");return;}
