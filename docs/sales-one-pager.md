@@ -86,9 +86,9 @@ digest. Your maths: missed calls/week × 4.33 × booking rate ×
 implant/Invisalign case value — run it with your numbers in a
 20-minute demo configured with your practice name and hours.
 
-**Proposed pilot pricing — pending final approval, not yet a final
-quote:** USA USD 1,500 setup + USD 497 first month; UK GBP 1,200 +
-GBP 397; Canada CAD 2,000 + CAD 697; Australia AUD 2,300 + AUD 797;
+**Founding pilot pricing — approved 2026-12-18, a reasonable early-clinic deal, not a final
+quote:** USA USD 997 setup + USD 397 first month; UK GBP 797 +
+GBP 327; Canada CAD 2,000 + CAD 697; Australia AUD 2,300 + AUD 797;
 UAE AED 5,500 + AED 1,797. Fourteen days, written pass bar (≥5
 after-hours calls handled, ≥3 real bookings, zero double-bookings),
 telephony/provider usage stated separately.

@@ -76,8 +76,8 @@ def calculate_roi(
     days. Recovered revenue = recovered bookings x average value.
     Payback days = ceil((setup + first monthly fee) / daily
     recovered revenue). Break-even bookings = ceil(monthly fee /
-    average value). Foreign defaults come from proposed pilot
-    pricing (pending Ashish's approval); India defaults are the
+    average value). Foreign defaults come from approved founding pilot
+    pricing (approved 2026-12-18); India defaults are the
     approved Option A. Legacy *_inr params still work.
     """
     from .locales import get_locale
@@ -789,7 +789,7 @@ def demo_scenarios(country: str = "IN") -> list[dict]:
                 "expected_outcome": "roi_calculated",
                 "proof_points": [
                     "Recovered bookings/revenue from owner's own numbers.",
-                    "Proposed pilot pricing labelled pending approval.",
+                    "Founding pilot pricing stated plainly.",
                     "Break-even cases and payback days explicit.",
                 ],
             },

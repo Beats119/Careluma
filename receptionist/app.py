@@ -774,7 +774,7 @@ h1{{font-size:1.4rem}}</style></head>
     ) -> dict:
         """Missed-call ROI from the owner's own assumptions, per
         country/currency. Pure math, no patient data. Foreign
-        pricing defaults are proposed, pending approval."""
+        pricing defaults are the approved founding pilot prices."""
         _scoped_store(store, current)  # tenant check
         try:
             return calculate_roi(

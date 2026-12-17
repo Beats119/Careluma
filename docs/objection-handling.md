@@ -104,10 +104,8 @@ clinic's own phrasing.
 
 ## Foreign practices (US/UK first) — additional objections
 
-Same rules, plus: foreign pricing is **proposed, pending Ashish's
-approval** (US USD 1,500 + USD 497; UK GBP 1,200 + GBP 397; CA
-CAD 2,000 + 697; AU AUD 2,300 + 797; UAE AED 5,500 + 1,797) — never
-quote it as final, and never quote India Option A (₹15,000 + ₹5,000,
+Same rules, plus: foreign founding pricing is **approved (2026-12-18)** (US USD 997 + USD 397; UK GBP 797 + GBP 327; CA
+CAD 1,350 + 549; AU AUD 1,550 + 649; UAE AED 3,700 + 1,499) — quote it plainly, and never quote India Option A (₹15,000 + ₹5,000,
 approved for India only) to a foreign practice. Full gates:
 `compliance-us-uk.md`; offer: `proposal-us-uk.md`; demo:
 `demo-script-foreign.md`. Demos use fictional callers only.
@@ -175,8 +173,8 @@ implant/aligner case value). If it doesn't clear ~3× the proposed
 fee, say so and walk away — same rule as India, bigger numbers.
 
 > "The pricing is proposed, pending final confirmation before any
-> invoice — proposed [USD 1,500 setup + USD 497 first month / GBP
-> 1,200 + GBP 397], with telephony/provider usage stated separately
+> invoice — proposed [USD 997 setup + USD 397 first month / GBP
+> 797 + GBP 327], with telephony/provider usage stated separately
 > in writing, and 50% of setup as advance only once pricing, the
 > payment route, and the signed agreement are in place. Judge it
 > against one recovered implant or aligner case and the written
@@ -240,7 +238,6 @@ Never offer to remove the AI disclosure or recording notice to
 - "HIPAA compliant/certified/ready" or "UK GDPR compliant" today;
   any certification not actually obtained; "data never leaves
   [country]" or "end-to-end encrypted" unless literally true.
-- Foreign pricing as final — it is proposed, pending Ashish's
-  approval. India Option A pricing quoted outside India.
+- Foreign prices other than the approved founding table. India Option A pricing quoted outside India.
 - A language/accent capability not demoed in that clinic's phrasing,
   or removing AI disclosure / recording notice to sound human.

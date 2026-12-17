@@ -1,6 +1,6 @@
 """Foreign-client layer: locales, compliance, ROI, demo.
 
-Deterministic and offline. Foreign pricing is PROPOSED, pending
+Deterministic and offline. Foreign founding pricing is approved (2026-12-18),
 Ashish's approval; compliance readiness must never claim the product
 is HIPAA/GDPR compliant before vendors/contracts/telecom gates pass.
 """
@@ -48,21 +48,21 @@ def test_locale_emergency_and_currency(country, emergency, currency):
     assert "AI" in loc.disclosure_text
 
 
-def test_locale_uae_emergency_and_proposed_pricing():
+def test_locale_uae_emergency_and_pricing():
     loc = get_locale("AE")
     assert loc.emergency_number in ("998", "999")
     assert loc.currency == "AED"
-    assert loc.proposed_pricing["status"] == "proposed_pending_approval"
+    assert loc.proposed_pricing["status"] == "approved"
 
 
-def test_foreign_pricing_is_proposed_not_approved():
+def test_foreign_founding_pricing_is_approved():
     for country in ("US", "UK", "CA", "AU", "AE"):
         pricing = get_locale(country).proposed_pricing
-        assert pricing["status"] == "proposed_pending_approval"
+        assert pricing["status"] == "approved"
         assert pricing["setup_fee"] > 0 and pricing["first_month_fee"] > 0
-    assert get_locale("US").proposed_pricing["setup_fee"] == 1500
-    assert get_locale("US").proposed_pricing["first_month_fee"] == 497
-    assert get_locale("UK").proposed_pricing["setup_fee"] == 1200
+    assert get_locale("US").proposed_pricing["setup_fee"] == 997
+    assert get_locale("US").proposed_pricing["first_month_fee"] == 397
+    assert get_locale("UK").proposed_pricing["setup_fee"] == 797
     assert get_locale("IN").proposed_pricing["status"] == "approved"
 
 
@@ -154,12 +154,12 @@ def test_compliance_us_requires_baa_uk_requires_dpa():
 
 # -- ROI country/currency ------------------------------------------------------
 
-def test_roi_us_defaults_and_proposed_pricing():
+def test_roi_us_defaults_and_pricing():
     roi = calculate_roi(country="US")
     assert roi["country"] == "US" and roi["currency"] == "USD"
     assert roi["currency_symbol"] == "$"
-    assert roi["setup_fee"] == 1500 and roi["monthly_fee"] == 497
-    assert roi["pricing_status"] == "proposed_pending_approval"
+    assert roi["setup_fee"] == 997 and roi["monthly_fee"] == 397
+    assert roi["pricing_status"] == "approved"
     assert roi["break_even_bookings_per_month"] >= 1
     assert roi["recovered_revenue"] > 0
 
@@ -200,7 +200,7 @@ def test_demo_cli_foreign_flag(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "911" in out
     assert "USD" in out or "$" in out
-    assert "proposed" in out.lower()
+    assert "997" in out
 
 
 # -- API endpoints ----------------------------------------------------------------
@@ -225,7 +225,7 @@ def test_compliance_and_roi_api(tmp_path):
     roi = client.get("/api/growth/roi?country=UK", headers=headers)
     assert roi.status_code == 200
     assert roi.json()["currency"] == "GBP"
-    assert roi.json()["pricing_status"] == "proposed_pending_approval"
+    assert roi.json()["pricing_status"] == "approved"
 
     scenarios = client.get("/api/demo/scenarios?country=US", headers=headers)
     assert scenarios.status_code == 200

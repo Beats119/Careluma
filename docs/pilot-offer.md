@@ -141,24 +141,24 @@ pass-bar terms.*
 
 ---
 
-## 6. Foreign pilot (US/UK first) — proposed pricing, pending approval
+## 6. Foreign pilot (US/UK first) — founding pricing, approved 2026-12-18
 
 Foreign clients are the first lane since 2026-12-17; India Option A
 above is unchanged and remains the approved backup-lane offer.
-**All foreign pricing below is proposed, pending Ashish's approval —
+**All foreign pricing below is the approved founding pricing (2026-12-18) —
 do not quote it as final until he approves it.**
 
 | Market | Proposed setup | Proposed first month | Proposed advance (50% of setup) |
 |---|---|---|---|
-| USA | USD 1,500 | USD 497 | USD 750 |
-| UK | GBP 1,200 | GBP 397 | GBP 600 |
+| USA | USD 997 | USD 397 | USD 499 |
+| UK | GBP 797 | GBP 327 | GBP 399 |
 | Canada | CAD 2,000 | CAD 697 | CAD 1,000 |
 | Australia | AUD 2,300 | AUD 797 | AUD 1,150 |
 | UAE | AED 5,500 | AED 1,797 | AED 2,750 |
 
 Proposed structure mirrors Option A: 14-day pilot, same written pass
 bar (§2), balance at go-live, monthly plan after the pilot by call
-volume (proposed USD 697–997/mo US, GBP 497–797/mo UK; other markets
+volume (founding USD 397/mo US, GBP 327/mo UK; other markets
 to be set on approval), telephony/provider usage stated separately,
 exit/refund terms agreed in writing before any advance is collected.
 

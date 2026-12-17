@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clinic Voice Receptionist — an AI receptionist for small clinics</title>
+<title>Careluma — AI voice receptionist for dental &amp; small clinics</title>
 <meta name="description" content="An AI voice receptionist for small clinics: answers patient calls, books, cancels and reschedules appointments, answers clinic questions, and sends reminders. Runs offline for demo, on your own server for real.">
 <style>
   :root{
@@ -70,13 +70,13 @@
 <header>
   <div class="wrap">
     <nav>
-      <a class="brand" href="#">🩺 Clinic <span>Voice Receptionist</span></a>
+      <a class="brand" href="#">Care<span>luma</span></a>
       <div class="nav-links">
         <a href="#problems">Problems</a>
         <a href="#features">Features</a>
         <a href="#demo">Demo</a>
         <a href="#setup">Setup</a>
-        <a class="btn small" href="https://github.com/Beats119/clinic-voice-receptionist">GitHub ↗</a>
+        <a class="btn small" href="https://github.com/Beats119/Careluma">GitHub ↗</a>
       </div>
     </nav>
   </div>
@@ -90,10 +90,10 @@
       cancels and reschedules appointments, answers questions about your clinic,
       and reminds patients before their visit — so your front desk can breathe.</p>
       <div class="cta-row">
-        <a class="btn" href="https://github.com/Beats119/clinic-voice-receptionist">Get it on GitHub</a>
+        <a class="btn" href="#pricing">See founding pilot pricing</a>
         <a class="btn ghost" href="#demo">See the demo ↓</a>
       </div>
-      <p class="hero-note">Free and open source · No accounts or API keys needed for the demo · Your patient data stays on your own server</p>
+      <p class="hero-note">Founding pilot now open for US/UK dental practices · 14-day after-hours pilot · No long-term contract</p>
     </div>
 
     <section id="problems">
@@ -151,9 +151,9 @@
       <h2>Try it in your terminal — no phone needed</h2>
       <p class="sub">The demo runs fully offline with a deterministic stand-in for the AI. Clone it, run one command, and watch a complete patient call.</p>
       <div class="terminal">
-        <div class="terminal-bar">● terminal — clinic-voice-receptionist</div>
-<pre><span class="c">$ git clone https://github.com/Beats119/clinic-voice-receptionist.git
-$ cd clinic-voice-receptionist
+        <div class="terminal-bar">● terminal — Careluma</div>
+<pre><span class="c">$ git clone https://github.com/Beats119/Careluma.git
+$ cd Careluma
 $ python3 -m venv .venv && source .venv/bin/activate
 $ pip install -r requirements.txt
 $ python -m receptionist.demo --scripted</span>
@@ -200,30 +200,42 @@ for Tuesday, 10 November at 10:30 AM.</span></pre>
     <section>
       <div class="honest">
         <h3>Honest notes</h3>
-        <p>No invented testimonials, prices, or client logos here — this is version 1.0.0, and it is early. What is true today:</p>
+        <p>No invented testimonials, prices, or client logos here — Careluma is early and onboarding founding pilot practices. What is true today:</p>
         <ul>
           <li>The terminal demo's “voice” is typed text; real voice is Pipecat streaming voice (Hindi/Hinglish) over Plivo, with Twilio as fallback only (documented in the README).</li>
           <li>WhatsApp reminders and the Twilio SMS fallback are implemented but untested against live accounts — verify with one real number first.</li>
           <li>Reminders go on WhatsApp first (opted-in patients only), with SMS fallback, and the reminder job needs a schedule (e.g. cron, hourly) to run.</li>
           <li>Appointments are stored as UTC and shown in the clinic's timezone (Asia/Kolkata by default); a bad timezone fails at startup with a clear error.</li>
-          <li>453 automated tests, 92.89% coverage — but a real Plivo call, real WhatsApp/SMS delivery, and a live Ollama server are still untested. Verify with one real number and one real call before turning it on for patients.</li>
+          <li>531 automated tests, 92.86% coverage, CI green on GitHub — but a real Plivo call, real WhatsApp/SMS delivery, and a live Ollama server are still untested. Verify with one real number and one real call before turning it on for patients.</li>
         </ul>
         <p style="margin-bottom:0">The code is deliberately small and readable — a clinic owner should be able to ask “how does it decide that?” and get a straight answer. Read it on GitHub and judge for yourself.</p>
       </div>
     </section>
 
+
+    <section id="pricing">
+      <h2>Founding pilot pricing</h2>
+      <p class="sub">A reasonable deal for early practices: one setup fee, one monthly fee, 50% of setup as advance, balance only when the live checklist passes. Telephony/provider usage stated separately in writing before any advance. Nothing auto-renews after the pilot.</p>
+      <div class="grid">
+        <div class="card"><h3>United States</h3><p><b>$997 setup + $397/month</b><br>Advance $499. Pilot total $1,394.</p></div>
+        <div class="card"><h3>United Kingdom</h3><p><b>£797 setup + £327/month</b><br>Advance £399. Pilot total £1,124.</p></div>
+        <div class="card"><h3>India</h3><p><b>₹15,000 setup + ₹5,000 first month</b><br>Advance ₹7,500.</p></div>
+      </div>
+      <p style="margin-top:16px;color:var(--muted)">Canada CAD 1,350 + 549 · Australia AUD 1,550 + 649 · UAE AED 3,700 + 1,499. 14-day pilot pass bar: at least 5 after-hours calls handled, at least 3 real bookings, zero double-bookings, and front-desk time saved — or we re-run free or refund minus actual telephony usage.</p>
+    </section>
+
     <section style="text-align:center">
       <h2>Ready to stop missing calls?</h2>
-      <p class="sub" style="margin-left:auto;margin-right:auto">Clone the repo, run the five-minute demo, and show it to a clinic owner.</p>
-      <a class="btn" href="https://github.com/Beats119/clinic-voice-receptionist">View clinic-voice-receptionist on GitHub ↗</a>
+      <p class="sub" style="margin-left:auto;margin-right:auto">Book a 20-minute demo, see a live simulated patient call, and decide with your own missed-call numbers.</p>
+      <a class="btn" href="https://github.com/Beats119/Careluma">View Careluma on GitHub ↗</a>
     </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Clinic Voice Receptionist — open source, version 1.0.0.</span>
-    <span><a href="https://github.com/Beats119/clinic-voice-receptionist">github.com/Beats119/clinic-voice-receptionist</a></span>
+    <span>Careluma — AI voice receptionist for clinics.</span>
+    <span><a href="https://github.com/Beats119/Careluma">github.com/Beats119/Careluma</a></span>
   </div>
 </footer>
 

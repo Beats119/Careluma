@@ -14,8 +14,8 @@ must-not-claim list), `objection-handling.md` (replies).
 >   keep today fictional; real data only enters after the compliance
 >   gates in the proposal."* If they send real patient data
 >   unprompted, do not process it; tell them and delete it.
-> - **Foreign pricing is PROPOSED, pending Ashish's approval** (US
->   USD 1,500 + USD 497; UK GBP 1,200 + GBP 397; CA CAD 2,000 + 697;
+> - **Foreign founding pricing is approved (2026-12-18)** (US
+>   USD 997 + USD 397; UK GBP 797 + GBP 327; CA CAD 1,350 + 549;
 >   AU AUD 2,300 + 797; UAE AED 5,500 + 1,797). Say "proposed, subject
 >   to final confirmation before any invoice" every time. India
 >   Option A (₹15,000 + ₹5,000, approved) is India-only — never quote
@@ -58,7 +58,7 @@ must-not-claim list), `objection-handling.md` (replies).
       for yourself — `foreign-client-playbook.md` §4).
 - [ ] Fallback kit open (see "If the tech fails"): pre-recorded/
       scripted transcript of the same scenarios, `sales-one-pager.md`,
-      and the pass-bar/proposed-pricing lines. Test mic, camera,
+      and the pass-bar/founding-pricing lines. Test mic, camera,
       screen share. Camera on.
 
 ## The 20 minutes, minute by minute
@@ -92,7 +92,7 @@ Missed calls/week × 4.33 × % who would have booked × case value
 > share would book a consult, and what an implant/aligner case is
 > typically worth. Rough is fine; they're your numbers, not mine."
 
-Run it. If it clears roughly 3× the proposed fee, say so plainly. If
+Run it. If it clears roughly 3× the fee, say so plainly. If
 it does not, say that plainly too: *"On those numbers this doesn't
 pay for itself yet — I'd rather tell you now. We can still look at
 the safety side, or stop here; your call."* Walking away honestly
@@ -189,7 +189,7 @@ Then one question: "Who on your side would need to see that checklist
 — you, your manager, your compliance adviser?" Note the name; that
 person gets the proposal annex, with the owner's permission.
 
-### 16:30–19:00 — Pilot, pass bar, proposed pricing, advance
+### 16:30–19:00 — Pilot, pass bar, founding pricing, advance
 
 Screen-share `proposal-us-uk.md` §§2, 4, 5, 8 (scope, pass bar,
 pricing, exit) — or state them if sharing is awkward:
@@ -204,16 +204,15 @@ pricing, exit) — or state them if sharing is awkward:
 > call volume was too low: free 14-day extension or stop with no
 > further fee. Either side can stop with 48 hours' notice."
 
-> "Pricing is **proposed, pending final approval** — I want to be
-> exact about that. Proposed for [the US: USD 1,500 setup plus
-> USD 497 first month / the UK: GBP 1,200 setup plus GBP 397 first
+> "This is our **founding pilot price** for early clinics. For [the US: USD 997 setup plus
+> USD 397 first month / the UK: GBP 797 setup plus GBP 327 first
 > month], telephony and provider usage stated separately in writing.
-> Proposed terms: 50% of setup as advance — [USD 750 / GBP 600] —
+> Terms: 50% of setup as advance — [USD 499 / GBP 399] —
 > books your setup slot and covers number/telecom costs; the balance
 > is due only when the live checklist passes. No advance is collected
 > until the confirmed price, the payment route, and the signed
 > agreement are all in writing. After the pilot, continuation is
-> your choice — proposed [USD 697–997 / GBP 497–797] a month by call
+> your choice — founding [USD 397 / GBP 327] a month by call
 > volume — nothing auto-renews."
 
 Do not improvise Canada/Australia/UAE monthly rates, discounts, or a
@@ -238,10 +237,10 @@ them extend it.
 > [Pause. Let them answer. Do not fill the silence.]
 >
 > If yes: "Good. I'll send the proposal today with the pass bar, the
-> gate checklist, and the proposed pricing clearly marked as pending
+> gate checklist, and the founding pricing stated plainly
 > final confirmation. Once pricing is confirmed and the agreement
 > [and BAA/DPA] is signed, the advance — 50% of setup, proposed
-> [USD 750 / GBP 600] — books the setup slot and covers the
+> [USD 499 / GBP 399] — books the setup slot and covers the
 > number/telecom costs; the balance is due only when the live
 > checklist and the real test call pass. If the gates can't pass,
 > the pilot doesn't go live and the advance terms in the proposal
@@ -330,7 +329,7 @@ re-run the full foreign demo for that country before booking another.
       outcome (live / fallback / failed), objections raised, decision
       (setup call booked / agreed follow-up day / clean no + reason).
 - [ ] Send what was promised, same day: proposal with brackets filled
-      for their practice, proposed pricing still labelled pending
+      for their practice, founding pricing stated plainly
       approval, gate annex for their state/country. Nothing extra.
 - [ ] Update the shortlist row (`status` / `next_step`) — one source
       of truth; do not copy phone numbers into marketing material.

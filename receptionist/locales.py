@@ -2,8 +2,8 @@
 
 One small, explainable table drives emergency numbers, currency,
 disclosure wording, venue wording ("practice" vs "clinic") and
-proposed pilot pricing per country. Foreign pricing is PROPOSED and
-pending Ashish's approval; only India Option A is approved.
+founding pilot pricing per country, approved by Ashish on
+2026-12-18 as a reasonable deal for early clinics.
 """
 
 from __future__ import annotations
@@ -84,31 +84,31 @@ _LOCALES: dict[str, Locale] = {
         ("America/New_York", "America/Chicago", "America/Denver",
          "America/Los_Angeles"),
         "HIPAA (US health privacy)", _DISCLOSURE, 350,
-        _pricing("USD", 1500, 497)),
+        _pricing("USD", 997, 397, status="approved")),
     "UK": Locale(
         "UK", "United Kingdom", "GBP", "£", "999", "practice",
         "DD/MM/YYYY", "12-hour (e.g. 2:30 pm)", "+44 20 7946 0000",
         ("Europe/London",),
         "UK GDPR + PECR", _DISCLOSURE, 250,
-        _pricing("GBP", 1200, 397)),
+        _pricing("GBP", 797, 327, status="approved")),
     "CA": Locale(
         "CA", "Canada", "CAD", "CA$", "911", "practice",
         "YYYY-MM-DD", "12-hour (e.g. 2:30 p.m.)", "+1 (416) 555-0100",
         ("America/Toronto", "America/Vancouver"),
         "PIPEDA / provincial privacy + CASL", _DISCLOSURE, 450,
-        _pricing("CAD", 2000, 697)),
+        _pricing("CAD", 1350, 549, status="approved")),
     "AU": Locale(
         "AU", "Australia", "AUD", "A$", "000", "practice",
         "DD/MM/YYYY", "12-hour (e.g. 2:30 pm)", "+61 2 5550 0100",
         ("Australia/Sydney", "Australia/Melbourne", "Australia/Perth"),
         "Privacy Act / Australian Privacy Principles", _DISCLOSURE, 500,
-        _pricing("AUD", 2300, 797)),
+        _pricing("AUD", 1550, 649, status="approved")),
     "AE": Locale(
         "AE", "United Arab Emirates", "AED", "AED ", "998", "clinic",
         "DD/MM/YYYY", "12-hour (e.g. 2:30 PM)", "+971 4 555 0100",
         ("Asia/Dubai",),
         "UAE health-data + telecom rules", _DISCLOSURE, 1200,
-        _pricing("AED", 5500, 1797)),
+        _pricing("AED", 3700, 1499, status="approved")),
     "IN": Locale(
         "IN", "India", "INR", "₹", "108", "clinic",
         "DD/MM/YYYY", "12-hour (e.g. 2:30 PM)", "+91 98765 43210",

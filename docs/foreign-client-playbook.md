@@ -5,7 +5,7 @@ India remains the backup lane with its approved Option A terms unchanged
 (see `pilot-offer.md` §3).
 
 > **Pricing status:** every foreign price in this document is
-> **proposed, pending Ashish's approval**. Do not quote it to a clinic as
+> **approved founding pricing (2026-12-18)**. Quote it to a clinic as
 > final until Ashish approves it. India Option A (₹15,000 setup +
 > ₹5,000 first month) is the only approved pricing.
 
@@ -38,7 +38,7 @@ EHR/practice-management integration on day one, anyone asking us to
 handle medical triage, and any clinic that wants bulk marketing
 messages. One good independent pilot beats ten chain conversations.
 
-## 2. Proposed foreign pilot pricing — pending Ashish approval
+## 2. Founding foreign pilot pricing — approved 2026-12-18
 
 **Proposed, not approved.** Structure mirrors India Option A: 14-day
 pilot, written pass bar, 50% of setup as advance to book setup,
@@ -46,14 +46,14 @@ balance at go-live, telephony/provider usage stated separately.
 
 | Market | Proposed setup | Proposed first month | Proposed advance (50% of setup) | Proposed pilot total |
 |---|---|---|---|---|
-| USA | USD 1,500 | USD 497 | USD 750 | USD 1,997 |
-| UK | GBP 1,200 | GBP 397 | GBP 600 | GBP 1,597 |
-| Canada | CAD 2,000 | CAD 697 | CAD 1,000 | CAD 2,697 |
-| Australia | AUD 2,300 | AUD 797 | AUD 1,150 | AUD 3,097 |
-| UAE | AED 5,500 | AED 1,797 | AED 2,750 | AED 7,297 |
+| USA | USD 997 | USD 397 | USD 499 | USD 1,394 |
+| UK | GBP 797 | GBP 327 | GBP 399 | GBP 1,124 |
+| Canada | CAD 1,350 | CAD 549 | CAD 675 | CAD 1,899 |
+| Australia | AUD 1,550 | AUD 649 | AUD 775 | AUD 2,199 |
+| UAE | AED 3,700 | AED 1,499 | AED 1,850 | AED 5,199 |
 
 - **After the pilot (proposed):** USD 697–997/month (US) or
-  GBP 497–797/month (UK) by call volume, with a lower lean plan where
+  GBP 327/month (UK) by call volume, with a lower lean plan where
   volume is low. Canada/Australia/UAE monthly rates to be set when
   Ashish approves the table — do not improvise them on a call.
 - Telephony, STT/TTS/LLM, messaging, and hosting usage is stated
@@ -191,7 +191,7 @@ ever (see the demo-no-PHI rule in `compliance-us-uk.md`).
 | 9:00–12:00 | Safety boundaries | Three quick calls: medical-advice request (refused, appointment/human offered), emergency wording (escalated, emergency care advised), "let me talk to a person" (human handoff). |
 | 12:00–14:00 | No double-booking + digest | Same slot requested again → alternative offered. Show owner digest and ROI view with their inputs. |
 | 14:00–16:30 | Compliance honesty | "The demo has no real patient data. Before any live call: [BAA/DPA] with vendors, recording-consent setup for your [state/country], secure hosting, and one real test call. I won't claim compliance we haven't papered." Point to the readiness checklist. |
-| 16:30–19:00 | Pilot + proposed pricing | 14 days, written pass bar (≥5 after-hours calls handled, ≥3 real bookings, zero double-bookings, front-desk time saved), proposed pricing labelled as pending final confirmation, 50% setup advance, exit terms. |
+| 16:30–19:00 | Pilot + proposed pricing | 14 days, written pass bar (≥5 after-hours calls handled, ≥3 real bookings, zero double-bookings, front-desk time saved), founding pricing stated plainly, 50% setup advance, exit terms. |
 | 19:00–20:00 | Close | "Shall we book the 30-minute setup call for [date], or is there one concern I should answer first?" Agree one follow-up day if they need time; otherwise stop. |
 
 ## 6. Objections (foreign-specific)

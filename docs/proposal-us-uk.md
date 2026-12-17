@@ -2,12 +2,12 @@
 
 > **Status of this proposal:** Draft for a named practice. Fill every
 > `[bracket]` before sending. **All foreign pricing in this document is
-> PROPOSED, pending Ashish Kumar Maurya's approval — it is not a final
+> Founding pricing approved by Ashish Kumar Maurya on 2026-12-18 — it is not a final
 > quote and must not be presented as one until Ashish approves it in
 > writing.** The India offer (Option A: ₹15,000 setup + ₹5,000 first
 > month, approved 2026-12-17) is a separate, approved offer for India
 > only; it does not apply to this proposal and must not be confused
-> with the proposed foreign pricing below.
+> with the founding foreign pricing below.
 >
 > **Compliance status, plainly:** the product is **not HIPAA compliant**
 > and **not UK GDPR compliant today**. This proposal does not claim
@@ -138,32 +138,29 @@ matters escalate to the practice, as above.
 
 ## 5. Proposed pricing — PENDING APPROVAL, not a final quote
 
-> **Every price in this section is proposed, pending Ashish's approval.**
-> Do not send this proposal with these figures described as final.
-> Once approved, delete this banner and the word "proposed" only where
-> Ashish confirms. Until then, the honest sentence to the practice is:
-> "Pricing is proposed and subject to final confirmation before any
-> invoice; no advance is collected until the confirmed price and the
-> payment route are in writing."
+> **Founding pricing, approved 2026-12-18.** These are the figures to
+> quote. The honest sentence to the practice is: "This is our founding
+> pilot price for early clinics; no advance is collected until the
+> price and the payment route are in writing."
 
-| Market | Proposed setup | Proposed first month | Proposed advance (50% of setup) | Proposed pilot total (setup + first month) |
+| Market | Setup | First month | Advance (50% of setup) | Pilot total (setup + first month) |
 |---|---|---|---|---|
-| USA | USD 1,500 | USD 497 | USD 750 | USD 1,997 |
-| UK | GBP 1,200 | GBP 397 | GBP 600 | GBP 1,597 |
-| Canada | CAD 2,000 | CAD 697 | CAD 1,000 | CAD 2,697 |
-| Australia | AUD 2,300 | AUD 797 | AUD 1,150 | AUD 3,097 |
-| UAE | AED 5,500 | AED 1,797 | AED 2,750 | AED 7,297 |
+| USA | USD 997 | USD 397 | USD 499 | USD 1,394 |
+| UK | GBP 797 | GBP 327 | GBP 399 | GBP 1,124 |
+| Canada | CAD 1,350 | CAD 549 | CAD 675 | CAD 1,899 |
+| Australia | AUD 1,550 | AUD 649 | AUD 775 | AUD 2,199 |
+| UAE | AED 3,700 | AED 1,499 | AED 1,850 | AED 5,199 |
 
 This proposal is for a **[US / UK]** practice, so the applicable
-proposed line is: **[USD 1,500 setup + USD 497 first month / GBP 1,200
-setup + GBP 397 first month] — proposed, pending approval.** The other
+applicable line is: **[USD 997 setup + USD 397 first month / GBP 797
+setup + GBP 327 first month].** The other
 rows are shown only so the practice can see the structure is the same
 across markets; they do not apply here.
 
-**After the pilot (proposed, pending approval):** USD 697–997/month
-(US) or GBP 497–797/month (UK) by call volume, with a lower lean plan
+**After the pilot:** USD 397/month
+(US) or GBP 327/month (UK) by call volume, with a lower lean plan
 where volume is low. Canada/Australia/UAE monthly rates are to be set
-when the table is approved — do not improvise them. Continuation is
+from the table — do not improvise them. Continuation is
 the practice's choice after the pass-bar review; nothing auto-renews.
 
 **Usage costs stated separately:** telephony (local number rental,
@@ -176,15 +173,15 @@ where applicable; export invoicing from India per §6].
 
 **The maths test:** missed calls/week × 4.33 × booking rate × average
 implant/aligner case value, using the practice's own numbers. If that
-does not clear roughly 3× the proposed fee, we will say so and
+does not clear roughly 3× the fee, we will say so and
 recommend not proceeding. No discounting to win a logo.
 
 ## 6. Terms: advance, balance, and the gates before go-live
 
-**Advance and balance (proposed terms, pending approval with §5):**
+**Advance and balance:**
 
 - **50% of the setup fee as advance** books the setup slot and covers
-  number/telecom provisioning: proposed USD 750 (US) / GBP 600 (UK).
+  number/telecom provisioning: USD 499 (US) / GBP 399 (UK).
   This is policy for every practice, not pressure: *"The advance books
   your setup slot and covers number/telecom costs; the balance is due
   only when the live checklist passes."*
@@ -315,8 +312,7 @@ Read this section as part of the offer, not fine print:
 - **No references or logos.** This is a new pilot offer; there are no
   clinic logos/testimonials to show and none will be invented. The
   demo and the practice's own 14 days are the proof.
-- **No final foreign price yet.** §5 is proposed, pending Ashish's
-  approval. The India Option A price does not apply outside India.
+- **No prices other than §5.** The founding table is the quote. The India Option A price does not apply outside India.
 - **No replacement of the front desk,** no daytime cover beyond agreed
   overflow, no EHR/practice-management integration in the pilot, no
   bulk marketing, no language/accent capability that has not been
@@ -375,8 +371,7 @@ Read this section as part of the offer, not fine print:
 By signing, the practice accepts the pilot scope (§2), pass bar (§4),
 gate conditions (§6), what is not promised (§7), and exit/refund terms
 (§8). Pricing becomes binding only as confirmed in the signed pilot
-agreement — the proposed figures in §5 are **pending Ashish's
-approval** and are not a final quote until confirmed there.
+agreement — the founding figures in §5 are the quote, confirmed there.
 
 **For the practice:**
 

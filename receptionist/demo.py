@@ -181,7 +181,7 @@ def run_foreign_demo(store, llm, country: str = "US") -> None:
     print(f"Break-even: {roi['break_even_bookings_per_month']} "
           f"bookings/month; payback: {roi['payback_days']} days")
     pricing = locale.proposed_pricing
-    print(f"Proposed pilot pricing (pending Ashish approval): "
+    print(f"Founding pilot pricing: "
           f"{locale.currency} {pricing['setup_fee']:,} setup + "
           f"{locale.currency} {pricing['first_month_fee']:,} first month")
 

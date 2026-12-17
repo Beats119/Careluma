@@ -161,7 +161,7 @@ contracts, until it is actually true and evidenced:
   advice — the system refuses and escalates, by design.
 - Language/accent capability that has not been demoed in that
   clinic's own phrasing.
-- Foreign pricing as final — it is **proposed, pending Ashish's
+- Prices other than the approved founding table — founding pricing was approved 2026-12-18; Ashish's
   approval** (see `foreign-client-playbook.md` §2).
 
 What we can say truthfully today: the demo runs on fictional
