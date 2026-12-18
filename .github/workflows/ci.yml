@@ -38,3 +38,29 @@ jobs:
           python -m pytest tests/
           --cov=receptionist --cov-report=term-missing
           --cov-fail-under=90
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Test
+        run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Demo-engine JS tests
+        # Plain Node script (no deps); lives at repo root, so step
+        # out of the frontend working directory for this one.
+        working-directory: .
+        run: node scripts/demo_engine_test.mjs
