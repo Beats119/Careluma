@@ -22,6 +22,7 @@ import type { Me } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
+import { BRAND_DESCRIPTOR, BRAND_NAME } from "@/lib/brand";
 
 const NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -44,6 +45,7 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={dark}
       onClick={() => {
         const next = !dark;
         setDark(next);
@@ -55,7 +57,7 @@ function ThemeToggle() {
         }
       }}
     >
-      {dark ? <Sun /> : <Moon />}
+      {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
     </Button>
   );
 }
@@ -98,26 +100,38 @@ export default function DashboardLayout({
   const items = NAV.filter((item) => !item.owner || me.role === "owner");
   return (
     <div className="flex min-h-screen flex-col bg-background md:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <aside className="border-b border-border bg-card md:flex md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 px-4 py-4 font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Stethoscope className="size-5" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Stethoscope className="size-5" aria-hidden="true" />
           </span>
-          <span className="truncate">Clinic Receptionist</span>
+          <span className="min-w-0">
+            <span className="block truncate">{BRAND_NAME}</span>
+            <span className="block truncate text-xs font-normal text-muted-foreground">
+              {BRAND_DESCRIPTOR}
+            </span>
+          </span>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:pb-0">
+        <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:pb-0">
           {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
               className={cn(
-                "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
+                "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 pathname === item.href
                   ? "bg-secondary text-secondary-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
-              <item.icon className="size-4" />
+              <item.icon className="size-4" aria-hidden="true" />
               {item.label}
             </Link>
           ))}
@@ -140,12 +154,12 @@ export default function DashboardLayout({
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={logout}>
-              <LogOut />
+              <LogOut aria-hidden="true" />
               Sign out
             </Button>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6">
           {children}
         </main>
       </div>

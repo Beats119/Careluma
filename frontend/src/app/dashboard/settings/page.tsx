@@ -6,7 +6,7 @@ import type { ClinicSettings, Me } from "@/lib/types";
 import { SettingsForm } from "@/components/settings-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormError } from "@/components/ui/form";
-import { LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 
 export default function SettingsPage() {
   const [settings, setSettings] = React.useState<ClinicSettings | null>(null);
@@ -14,7 +14,9 @@ export default function SettingsPage() {
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     Promise.all([api.getSettings(), api.me()])
       .then(([s, m]) => {
         setSettings(s);
@@ -23,6 +25,10 @@ export default function SettingsPage() {
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,9 +39,15 @@ export default function SettingsPage() {
           tells patients and what bookings are checked against.
         </p>
       </div>
-      <FormError>{error}</FormError>
-      {loading || !settings || !me ? (
+      {settings && me ? <FormError>{error}</FormError> : null}
+      {loading ? (
         <LoadingState label="Loading settings…" />
+      ) : !settings || !me ? (
+        <ErrorState
+          title="Could not load settings"
+          description={error || "Something went wrong while loading."}
+          onRetry={load}
+        />
       ) : (
         <Card>
           <CardContent className="pt-6">

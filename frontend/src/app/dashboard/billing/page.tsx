@@ -5,7 +5,7 @@ import { ApiError, api } from "@/lib/api";
 import type { BillingInfo, Me } from "@/lib/types";
 import { BillingCard } from "@/components/billing-card";
 import { FormError } from "@/components/ui/form";
-import { LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 
 /** Billing section (owner only): plan, status, next billing date,
  * payment history from stored webhook events, subscribe action. */
@@ -18,7 +18,9 @@ export default function BillingPage() {
   const [subscribeError, setSubscribeError] = React.useState("");
   const [checkoutUrl, setCheckoutUrl] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     Promise.all([api.me(), api.getBilling()])
       .then(([m, b]) => {
         setMe(m);
@@ -27,6 +29,10 @@ export default function BillingPage() {
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
 
   async function subscribe() {
     setSubscribing(true);
@@ -54,14 +60,30 @@ export default function BillingPage() {
     }
   }
 
-  if (loading) return <LoadingState label="Loading billing…" />;
-  if (!billing) return <FormError>{error || "Could not load billing."}</FormError>;
-  if (me && me.role !== "owner") {
+  if (loading || !billing || (me && me.role !== "owner")) {
     return (
-      <FormError>
-        Only the clinic owner can view billing. Ask the owner to open
-        this page.
-      </FormError>
+      <div className="flex flex-col gap-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Billing</h1>
+          <p className="text-muted-foreground">
+            Subscription and payment history for this clinic.
+          </p>
+        </div>
+        {loading ? (
+          <LoadingState label="Loading billing…" />
+        ) : !billing ? (
+          <ErrorState
+            title="Could not load billing"
+            description={error || "Something went wrong while loading."}
+            onRetry={load}
+          />
+        ) : (
+          <FormError>
+            Only the clinic owner can view billing. Ask the owner to open
+            this page.
+          </FormError>
+        )}
+      </div>
     );
   }
 

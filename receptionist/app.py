@@ -48,11 +48,13 @@ Run:  uvicorn receptionist.app:app --reload
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import logging
 import re
 import time
+import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -95,6 +97,7 @@ from .plivo import (
     resolve_tenant,
     verify_plivo_signature,
 )
+from .providers import provider_readiness
 from .ratelimit import API_LIMIT, LOGIN_LIMIT, WEBHOOK_LIMIT, make_limiter
 from .retention import purge_expired_call_logs
 from .sentry import init_sentry
@@ -296,8 +299,8 @@ def _require_subscription(store, clinic_id: int, settings: Settings,
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    setup_logging()
     settings = settings or Settings.load(default_config_path())
+    setup_logging(log_format=settings.platform.log_format)
     # Step 5: Sentry is env-gated — no DSN means disabled, never a crash.
     sentry_enabled = init_sentry(settings.sentry.dsn,
                                  settings.sentry.environment)
@@ -375,7 +378,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.voice_tts = voice_tts
     app.state.llm_chain = llm.provider_names
     app.state.sentry_enabled = sentry_enabled
-    limiter = make_limiter()
+    limiter = make_limiter(settings.platform.redis_url)
     app.state.limiter = limiter
     app.state.settings = settings
     # Step 5: CORS is same-origin by default — the Next.js dashboard
@@ -396,7 +399,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def _security_and_metrics(request: Request, call_next):
         started = time.perf_counter()
+        # Request ID (architecture v2 §5): echo the client's or mint
+        # one; every response carries it so logs/support can join.
+        request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        request.state.request_id = request_id
         response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
         route = request.scope.get("route")
         route_path = getattr(route, "path", None) or request.url.path
         metrics.observe_http(request.method, route_path,
@@ -514,6 +522,33 @@ h1{{font-size:1.4rem}}</style></head>
 <p><a href="/api/appointments">JSON</a> · <a href="/api/calls">Call logs</a> · <a href="/health">Health</a></p>
 </body></html>"""
 
+    @app.get("/health/live")
+    def health_live() -> dict:
+        """Liveness: process is up. No dependency checks — a load
+        balancer must not kill replicas because the DB blinked."""
+        return {"status": "ok"}
+
+    @app.get("/health/ready")
+    def health_ready():
+        """Readiness: safe to send traffic. 503 when the database is
+        degraded/unreachable so balancers drain this replica."""
+        degraded = bool(isinstance(store, Store) and store.degraded)
+        database = "degraded" if degraded else "ok"
+        if not degraded and isinstance(store, PostgresStore):
+            try:
+                from sqlalchemy import text as _text
+
+                with store.engine.connect() as conn:
+                    conn.execute(_text("SELECT 1"))
+            except Exception:  # noqa: BLE001 - readiness reports, not raises
+                database = "unreachable"
+        body = {"status": "ok" if database == "ok" else "not_ready",
+                "database": database,
+                "database_backend": "postgres" if isinstance(
+                    store, PostgresStore) else "sqlite"}
+        return JSONResponse(body,
+                            status_code=200 if database == "ok" else 503)
+
     @app.get("/health")
     def health() -> dict:
         status: dict = {
@@ -528,6 +563,7 @@ h1{{font-size:1.4rem}}</style></head>
                 isinstance(store, Store) and store.degraded),
             "database_backend": "postgres" if isinstance(
                 store, PostgresStore) else "sqlite",
+            "providers": provider_readiness(settings),
         }
         if hasattr(llm, "health"):
             chain_health = llm.health()  # type: ignore[attr-defined]
@@ -553,6 +589,17 @@ h1{{font-size:1.4rem}}</style></head>
         body, content_type = metrics.render_metrics()
         return Response(content=body, media_type=content_type)
 
+    @app.get("/api/providers/readiness")
+    @limiter.limit(API_LIMIT)
+    def providers_readiness(
+        request: Request,
+        current: TokenUser = Depends(get_current_user),  # noqa: B008
+    ) -> dict:
+        """Provider slots (LLM/STT/TTS/telephony/messaging/payments):
+        selected, kind, configured booleans, missing env names,
+        fallback chains. Never secret values (architecture v2 §4)."""
+        return provider_readiness(settings)
+
     # -- JSON API ------------------------------------------------------
     @app.get("/api/appointments")
     @limiter.limit(API_LIMIT)
@@ -560,11 +607,13 @@ h1{{font-size:1.4rem}}</style></head>
         request: Request,
         status: Literal["booked", "cancelled"] | None = None,
         doctor: str | None = None,
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
         current: TokenUser = Depends(get_current_user),  # noqa: B008 - FastAPI Depends() in defaults is the documented idiom
     ) -> list[dict]:
         scoped = _scoped_store(store, current)
-        return [a.to_dict() for a in scoped.list_appointments(
-            status=status, doctor=doctor)]
+        rows = scoped.list_appointments(status=status, doctor=doctor)
+        return [a.to_dict() for a in rows[offset:offset + limit]]
 
     @app.post("/api/appointments")
     @limiter.limit(API_LIMIT)
@@ -574,6 +623,30 @@ h1{{font-size:1.4rem}}</style></head>
         # config (doctors, hours, working days, slot length,
         # timezone) — config.yaml is only the seed/default.
         clinic, scoped = _tenant_context(store, current, settings)
+        # Idempotency-Key (architecture v2 §5): a retried POST with
+        # the same key+payload replays the original booking instead
+        # of double-booking or 409ing; key reuse with a different
+        # payload is a client error. Stored in the DB, so it holds
+        # across API replicas.
+        idem_key = request.headers.get("Idempotency-Key")
+        idem_hash = None
+        if idem_key:
+            if len(idem_key) > 200:
+                raise HTTPException(status_code=422,
+                                    detail="Idempotency-Key too long.")
+            idem_hash = hashlib.sha256(json.dumps(
+                body.model_dump(mode="json"), sort_keys=True,
+                default=str).encode()).hexdigest()
+            existing = scoped.get_idempotency(current.clinic_id,
+                                              idem_key)
+            if existing is not None:
+                if existing["request_hash"] != idem_hash:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="Idempotency-Key already used with a "
+                               "different payload.")
+                return JSONResponse(existing["response"],
+                                    status_code=existing["status_code"])
         # Step 4: booking is a service path — an inactive /
         # past-due-beyond-grace clinic is refused with 402.
         _require_subscription(store, current.clinic_id, settings,
@@ -607,7 +680,11 @@ h1{{font-size:1.4rem}}</style></head>
 
             set_opt_in(scoped, body.phone, True)
         metrics.BOOKINGS_CREATED.inc()
-        return appt.to_dict()
+        payload = appt.to_dict()
+        if idem_key and idem_hash:
+            scoped.save_idempotency(current.clinic_id, idem_key,
+                                    idem_hash, 200, payload)
+        return payload
 
     @app.patch("/api/appointments/{appointment_id}")
     @limiter.limit(API_LIMIT)
@@ -714,12 +791,17 @@ h1{{font-size:1.4rem}}</style></head>
     @app.get("/api/calls")
     @limiter.limit(API_LIMIT)
     def list_calls(request: Request,
+                   limit: int = Query(default=100, ge=1, le=500),
+                   offset: int = Query(default=0, ge=0),
                    current: TokenUser = Depends(get_current_user)) -> list[dict]:  # noqa: B008 - FastAPI Depends() in defaults is the documented idiom
-        return _scoped_store(store, current).list_call_logs()
+        rows = _scoped_store(store, current).list_call_logs()
+        return rows[offset:offset + limit]
 
     @app.get("/api/audit")
     def list_audit(
         request: Request,
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
         current: TokenUser = Depends(require_roles("owner")),  # noqa: B008 - FastAPI Depends() in defaults is the documented idiom
     ) -> list[dict]:
         if not isinstance(store, PostgresStore):
@@ -727,7 +809,9 @@ h1{{font-size:1.4rem}}</style></head>
                 status_code=404,
                 detail="audit trail needs the Postgres backend "
                        "(set DATABASE_URL).")
-        return store.for_clinic(current.clinic_id).list_audit()
+        rows = store.for_clinic(current.clinic_id).list_audit(
+            limit=limit + offset)
+        return rows[offset:offset + limit]
 
     @app.post("/api/retention/purge")
     @limiter.limit(API_LIMIT)
@@ -749,9 +833,11 @@ h1{{font-size:1.4rem}}</style></head>
     @app.get("/api/users")
     def list_users(
         request: Request,
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
         current: TokenUser = Depends(require_roles("owner")),  # noqa: B008 - FastAPI Depends() in defaults is the documented idiom
     ) -> list[dict]:
-        users = auth_store.list_users(current.clinic_id)
+        users = auth_store.list_users(current.clinic_id)[offset:offset + limit]
         return [{"id": u.id, "email": u.email, "role": u.role,
                  "is_active": u.is_active} for u in users]
 

@@ -3,8 +3,7 @@
 import * as React from "react";
 import { api } from "@/lib/api";
 import type { AuditEntry } from "@/lib/types";
-import { FormError } from "@/components/ui/form";
-import { EmptyState, LoadingState } from "@/components/ui/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import {
   Table,
   TableBody,
@@ -19,13 +18,19 @@ export default function AuditPage() {
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     api
       .listAudit()
       .then(setEntries)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -36,9 +41,14 @@ export default function AuditPage() {
           can never be edited or deleted.
         </p>
       </div>
-      <FormError>{error}</FormError>
       {loading ? (
         <LoadingState label="Loading audit log…" />
+      ) : error ? (
+        <ErrorState
+          title="Could not load the audit log"
+          description={error}
+          onRetry={load}
+        />
       ) : entries.length === 0 ? (
         <EmptyState
           title="No audit entries yet"

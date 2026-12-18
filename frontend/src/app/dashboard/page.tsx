@@ -24,7 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { EmptyState, LoadingState } from "@/components/ui/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { FormError } from "@/components/ui/form";
 
 const PIE_COLORS = ["#0d9488", "#4f46e5", "#d97706", "#e11d48", "#78716c"];
@@ -132,7 +132,11 @@ export function OverviewCharts({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-64">
+          <div
+            className="h-64"
+            role="img"
+            aria-label={`Bar chart of bookings per day for the last 14 days. Total: ${days.reduce((sum, d) => sum + d.bookings, 0)} bookings.`}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={days}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
@@ -159,7 +163,11 @@ export function OverviewCharts({
               description="Once patients start calling, every call's outcome shows up here."
             />
           ) : (
-            <div className="h-64">
+            <div
+              className="h-64"
+              role="img"
+              aria-label={`Pie chart of call outcomes: ${outcomes.map((o) => `${o.name} ${o.value}`).join(", ")}.`}
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -196,7 +204,9 @@ export default function OverviewPage() {
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     Promise.all([
       api.getSettings(),
       api.listAppointments(),
@@ -211,8 +221,26 @@ export default function OverviewPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingState label="Loading your clinic…" />;
-  if (!settings) return <FormError>{error || "Could not load the clinic."}</FormError>;
+  React.useEffect(() => {
+    load();
+  }, [load]);
+
+  if (loading || !settings) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-2xl font-bold tracking-tight">Overview</h1>
+        {loading ? (
+          <LoadingState label="Loading your clinic…" />
+        ) : (
+          <ErrorState
+            title="Could not load your clinic"
+            description={error || "Something went wrong while loading."}
+            onRetry={load}
+          />
+        )}
+      </div>
+    );
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const bookedToday = appointments.filter(

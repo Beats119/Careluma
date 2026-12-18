@@ -305,6 +305,32 @@ class AuditLogRow(Base):
         default=lambda: datetime.now(UTC))
 
 
+class IdempotencyKeyRow(Base):
+    """One Idempotency-Key for a mutating API call (architecture v2
+    §5). Unique per clinic: a retried booking POST replays the stored
+    response instead of double-booking; reuse with a different
+    payload hash is rejected by the API layer. Rows are pruned by
+    retention policy (24h+); the response body carries no secrets."""
+
+    __tablename__ = "idempotency_keys"
+    __table_args__ = (
+        UniqueConstraint("clinic_id", "key",
+                         name="uq_idempotency_clinic_key"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    clinic_id: Mapped[int] = mapped_column(
+        ForeignKey("clinics.id", ondelete="CASCADE"), nullable=False)
+    key: Mapped[str] = mapped_column(String(200), nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status_code: Mapped[int] = mapped_column(Integer, nullable=False)
+    response: Mapped[dict] = mapped_column(JSON, nullable=False,
+                                           default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False,
+        default=lambda: datetime.now(UTC))
+
+
 Index("ix_appointments_pg_clinic_start", AppointmentRow.clinic_id,
       AppointmentRow.start)
 Index("ix_appointments_pg_clinic_doctor", AppointmentRow.clinic_id,
@@ -316,6 +342,16 @@ Index("ix_billing_events_clinic", BillingEventRow.clinic_id)
 Index("ix_billing_events_subscription", BillingEventRow.subscription_id)
 Index("ix_dnd_blocklist_clinic", DndBlocklistRow.clinic_id)
 Index("ix_message_templates_clinic", MessageTemplateRow.clinic_id)
+# Query-pattern indexes (architecture v2 §3): dashboard lists filter
+# by clinic+status ordered by start; call/audit lists are
+# clinic-scoped newest-first.
+Index("ix_appointments_pg_clinic_status_start",
+      AppointmentRow.clinic_id, AppointmentRow.status,
+      AppointmentRow.start)
+Index("ix_call_logs_pg_clinic_created", CallLogRow.clinic_id,
+      CallLogRow.created_at)
+Index("ix_audit_log_clinic_created", AuditLogRow.clinic_id,
+      AuditLogRow.created_at)
 
 # ---------------------------------------------------------------------------
 # Postgres-only DDL: Row-Level Security + the login lookup function.
@@ -422,6 +458,16 @@ CREATE POLICY message_templates_scoped ON message_templates
 """
 
 
+POSTGRES_DDL_STEP6 = """
+ALTER TABLE idempotency_keys ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS idempotency_scoped ON idempotency_keys;
+CREATE POLICY idempotency_scoped ON idempotency_keys
+  USING (clinic_id::text = current_setting('app.current_clinic_id', true))
+  WITH CHECK (clinic_id::text = current_setting('app.current_clinic_id', true));
+"""
+
+
 def apply_postgres_ddl(connection) -> None:
     """Run :data:`POSTGRES_DDL`, :data:`POSTGRES_DDL_STEP4` and
     :data:`POSTGRES_DDL_STEP5` on a raw DBAPI connection. psycopg
@@ -431,6 +477,7 @@ def apply_postgres_ddl(connection) -> None:
     connection.exec_driver_sql(POSTGRES_DDL)
     connection.exec_driver_sql(POSTGRES_DDL_STEP4)
     connection.exec_driver_sql(POSTGRES_DDL_STEP5)
+    connection.exec_driver_sql(POSTGRES_DDL_STEP6)
 
 
 def _valid_role(role: str) -> str:
@@ -466,13 +513,14 @@ def create_app_role(connection, role: str = "receptionist_app",
             f"CREATE ROLE {role} LOGIN PASSWORD '{safe_password}'")
     for table in ("clinics", "users", "appointments_pg", "call_logs_pg",
                   "audit_log", "billing_events", "whatsapp_optins",
-                  "dnd_blocklist", "message_templates"):
+                  "dnd_blocklist", "message_templates", "idempotency_keys"):
         connection.exec_driver_sql(
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON {table} TO {role}")
     for seq in ("clinics_id_seq", "users_id_seq", "appointments_pg_id_seq",
                 "call_logs_pg_id_seq", "audit_log_id_seq",
                 "billing_events_id_seq", "whatsapp_optins_id_seq",
-                "dnd_blocklist_id_seq", "message_templates_id_seq"):
+                "dnd_blocklist_id_seq", "message_templates_id_seq",
+                "idempotency_keys_id_seq"):
         connection.exec_driver_sql(
             f"GRANT USAGE, SELECT ON SEQUENCE {seq} TO {role}")
     connection.exec_driver_sql(

@@ -103,7 +103,7 @@ function humaniseKey(key: string): string {
 
 function LoadingLine({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status" aria-live="polite">
       <Spinner className="size-4" /> {label}
     </p>
   );

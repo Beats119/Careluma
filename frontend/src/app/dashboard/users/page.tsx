@@ -4,8 +4,8 @@ import * as React from "react";
 import { api } from "@/lib/api";
 import type { ClinicUser } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import { FormError, FormNote } from "@/components/ui/form";
-import { EmptyState, LoadingState } from "@/components/ui/states";
+import { FormNote } from "@/components/ui/form";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import {
   Table,
   TableBody,
@@ -20,13 +20,19 @@ export default function UsersPage() {
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     api
       .listUsers()
       .then(setUsers)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -36,13 +42,18 @@ export default function UsersPage() {
           Owners only. Everyone who can sign in to this clinic.
         </p>
       </div>
-      <FormError>{error}</FormError>
       <FormNote>
         New accounts are created by the clinic operator — there is no
         self-registration, so nobody can sign themselves up to a clinic.
       </FormNote>
       {loading ? (
         <LoadingState label="Loading users…" />
+      ) : error ? (
+        <ErrorState
+          title="Could not load users"
+          description={error}
+          onRetry={load}
+        />
       ) : users.length === 0 ? (
         <EmptyState
           title="No users found"

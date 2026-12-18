@@ -90,7 +90,7 @@ export function AppointmentsTable({
             <TableHead>Reason</TableHead>
             <TableHead>Phone</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead aria-label="Actions" />
+            <TableHead><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

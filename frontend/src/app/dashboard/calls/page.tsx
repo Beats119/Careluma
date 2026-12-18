@@ -4,8 +4,7 @@ import * as React from "react";
 import { api, formatWhen, maskPhone } from "@/lib/api";
 import type { CallLog, ClinicSettings } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
-import { FormError } from "@/components/ui/form";
-import { EmptyState, LoadingState } from "@/components/ui/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import {
   Table,
   TableBody,
@@ -37,7 +36,9 @@ export default function CallsPage() {
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const load = React.useCallback(() => {
+    setLoading(true);
+    setError("");
     Promise.all([api.listCalls(), api.getSettings()])
       .then(([c, s]) => {
         setCalls(c);
@@ -46,6 +47,10 @@ export default function CallsPage() {
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  React.useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,9 +61,14 @@ export default function CallsPage() {
           and outcome.
         </p>
       </div>
-      <FormError>{error}</FormError>
       {loading ? (
         <LoadingState label="Loading call logs…" />
+      ) : error ? (
+        <ErrorState
+          title="Could not load call logs"
+          description={error}
+          onRetry={load}
+        />
       ) : calls.length === 0 ? (
         <EmptyState
           title="No calls logged yet"

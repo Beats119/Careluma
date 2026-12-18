@@ -86,6 +86,18 @@ CREATE TABLE IF NOT EXISTS appointments (
     created_at TEXT NOT NULL,
     reminder_sent INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    clinic_id INTEGER NOT NULL DEFAULT 1,
+    key TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    status_code INTEGER NOT NULL,
+    response TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    UNIQUE (clinic_id, key)
+);
+CREATE INDEX IF NOT EXISTS ix_appointments_status_start
+    ON appointments (status, start);
 CREATE TABLE IF NOT EXISTS call_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     caller_phone TEXT NOT NULL DEFAULT '',
@@ -93,6 +105,8 @@ CREATE TABLE IF NOT EXISTS call_logs (
     outcome TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS ix_call_logs_created
+    ON call_logs (created_at);
 """
 
 
@@ -150,6 +164,31 @@ class Store:
 
     def close(self) -> None:
         self._conn.close()
+
+    # -- idempotency keys (architecture v2 §5) -------------------------
+    def get_idempotency(self, clinic_id: int, key: str) -> dict | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT request_hash, status_code, response "
+                "FROM idempotency_keys WHERE clinic_id = ? AND key = ?",
+                (clinic_id, key)).fetchone()
+            if row is None:
+                return None
+            return {"request_hash": row[0], "status_code": row[1],
+                    "response": json.loads(row[2])}
+
+    def save_idempotency(self, clinic_id: int, key: str,
+                         request_hash: str, status_code: int,
+                         response: dict) -> None:
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO idempotency_keys "
+                "(clinic_id, key, request_hash, status_code, response, "
+                " created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (clinic_id, key, request_hash, status_code,
+                 json.dumps(response),
+                 datetime.now(UTC).isoformat()))
+            self._conn.commit()
 
     # -- timezone conversion (DB boundary) -----------------------------
     def _utc_iso(self, dt: datetime) -> str:

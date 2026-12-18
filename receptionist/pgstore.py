@@ -53,6 +53,7 @@ from .models import (
     CallLogRow,
     Clinic,
     DndBlocklistRow,
+    IdempotencyKeyRow,
     MessageTemplateRow,
     WhatsAppOptInRow,
     apply_postgres_ddl,
@@ -610,6 +611,35 @@ class PostgresStore:
             details=details or {})
         with self._tx(clinic_id if clinic_id is not None else 0) as session:
             session.add(row)
+
+    # -- idempotency keys (architecture v2 §5) -------------------------
+    def get_idempotency(self, clinic_id: int, key: str) -> dict | None:
+        with self._tx(clinic_id) as session:
+            row = session.execute(
+                select(IdempotencyKeyRow).where(
+                    IdempotencyKeyRow.clinic_id == clinic_id,
+                    IdempotencyKeyRow.key == key)
+            ).scalar_one_or_none()
+            if row is None:
+                return None
+            return {"request_hash": row.request_hash,
+                    "status_code": row.status_code,
+                    "response": dict(row.response or {})}
+
+    def save_idempotency(self, clinic_id: int, key: str,
+                         request_hash: str, status_code: int,
+                         response: dict) -> None:
+        with self._tx(clinic_id) as session:
+            exists = session.execute(
+                select(IdempotencyKeyRow.id).where(
+                    IdempotencyKeyRow.clinic_id == clinic_id,
+                    IdempotencyKeyRow.key == key)
+            ).scalar_one_or_none()
+            if exists is None:
+                session.add(IdempotencyKeyRow(
+                    clinic_id=clinic_id, key=key,
+                    request_hash=request_hash, status_code=status_code,
+                    response=response))
 
     def list_audit(self, clinic_id: int | None = None,
                    limit: int = 100) -> list[dict]:

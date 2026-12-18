@@ -87,7 +87,7 @@ export function TrustPilotSection() {
               <span className="mb-1 flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
                 <Calculator className="size-5" />
               </span>
-              <CardTitle>An illustrative example</CardTitle>
+              <CardTitle as="h3">An illustrative example</CardTitle>
               <CardDescription>
                 Ordinary inputs, shown so you can redo it with yours.
               </CardDescription>
@@ -132,7 +132,7 @@ export function TrustPilotSection() {
                   <span className="mb-1 flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
                     <item.icon className="size-5" />
                   </span>
-                  <CardTitle className="text-base">{item.title}</CardTitle>
+                  <CardTitle as="h3" className="text-base">{item.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm leading-relaxed text-muted-foreground">
@@ -149,7 +149,7 @@ export function TrustPilotSection() {
             <span className="mb-1 flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
               <ClipboardCheck className="size-5" />
             </span>
-            <CardTitle>The 14-day pilot pass bar</CardTitle>
+            <CardTitle as="h3">The 14-day pilot pass bar</CardTitle>
             <CardDescription>
               Agreed in writing before the pilot starts, measured from
               your dashboard, transcripts and audit trail — not from our

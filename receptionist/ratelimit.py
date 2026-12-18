@@ -43,13 +43,17 @@ def rate_limit_key(request: Request) -> str:
     return f"ip:{ip}"
 
 
-def make_limiter() -> Limiter:
+def make_limiter(redis_url: str | None = None) -> Limiter:
     """A fresh limiter per app instance (each has its own in-memory
     storage). A module-level singleton would share one bucket across
     every app in the process — including every test client — and
     exhaust it. One limiter per app is also what a multi-process
     deploy wants: each worker counts its own traffic until Redis
     backing lands (Step 5)."""
+    # REDIS_URL set: limits hold across API replicas (architecture
+    # v2 §5). Unset: in-memory, correct for a single instance.
+    if redis_url:
+        return Limiter(key_func=rate_limit_key, storage_uri=redis_url)
     return Limiter(key_func=rate_limit_key)
 
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Stethoscope } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
+import { BRAND_DESCRIPTOR, BRAND_NAME } from "@/lib/brand";
 import {
   Card,
   CardContent,
@@ -22,13 +23,18 @@ export default function LoginPage() {
           className="mb-6 flex items-center justify-center gap-2 font-semibold"
         >
           <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Stethoscope className="size-5" />
+            <Stethoscope className="size-5" aria-hidden="true" />
           </span>
-          Clinic Voice Receptionist
+          <span>
+            {BRAND_NAME}
+            <span className="block text-xs font-normal text-muted-foreground">
+              {BRAND_DESCRIPTOR}
+            </span>
+          </span>
         </Link>
         <Card>
           <CardHeader>
-            <CardTitle>Sign in to your clinic</CardTitle>
+            <CardTitle as="h1">Sign in to your clinic</CardTitle>
             <CardDescription>
               Use the email and password your clinic operator gave you.
               Accounts are created by the operator — there is no public

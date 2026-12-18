@@ -137,7 +137,7 @@ class ClinicConfig(BaseModel):
 
 
 class LlmConfig(BaseModel):
-    provider: str = "stub"  # "stub" | "ollama" | "gemini"
+    provider: str = "stub"  # stub|ollama|gemini|hosted
     ollama_base_url: str = "http://localhost:11434"
     # Qwen 2.5 14B is the configured local fallback (best Hindi/tool-use
     # of the small local models in the research report); llama3.1 stays
@@ -153,6 +153,12 @@ class LlmConfig(BaseModel):
     # the Gemini adapter then reports "not configured" instead of
     # being constructed. Never put a key in config.yaml or git.
     gemini_api_key: str | None = None
+    # Hosted LLM slot: any OpenAI-compatible endpoint Ashish runs or
+    # rents (vLLM/TGI on his GPU box, or a hosted inference provider).
+    # Env: HOSTED_LLM_BASE_URL / HOSTED_LLM_MODEL / HOSTED_LLM_API_KEY.
+    hosted_base_url: str | None = None
+    hosted_model: str | None = None
+    hosted_api_key: str | None = None
     timeout_s: int = 60
 
 
@@ -161,8 +167,8 @@ class VoiceConfig(BaseModel):
     (SARVAM_API_KEY, DEEPGRAM_API_KEY) — never from config.yaml.
     When a key is unset the provider reports "not configured" and
     the pipeline falls back to the stub; it never crashes a call."""
-    stt_provider: str = "stub"  # "stub" | "sarvam" | "deepgram"
-    tts_provider: str = "stub"  # "stub" | "sarvam" | "kokoro"
+    stt_provider: str = "stub"  # stub|sarvam|deepgram|hosted
+    tts_provider: str = "stub"  # stub|sarvam|kokoro|hosted
     # Sarvam Saaras v4 is the research-recommended STT (best Hinglish
     # WER on 8 kHz telephony); the 50-call bench in scripts/stt_bench.py
     # is the gate before committing to it (see docs/decisions.md DV-17).
@@ -180,6 +186,15 @@ class VoiceConfig(BaseModel):
     # API keys, environment only (SARVAM_API_KEY, DEEPGRAM_API_KEY).
     sarvam_api_key: str | None = None
     deepgram_api_key: str | None = None
+    # Hosted STT/TTS slots: OpenAI-compatible speech endpoints Ashish
+    # runs or rents (Whisper/Kokoro servers, hosted inference).
+    # Env: HOSTED_STT_BASE_URL/MODEL/API_KEY, HOSTED_TTS_* likewise.
+    hosted_stt_base_url: str | None = None
+    hosted_stt_model: str | None = None
+    hosted_stt_api_key: str | None = None
+    hosted_tts_base_url: str | None = None
+    hosted_tts_model: str | None = None
+    hosted_tts_api_key: str | None = None
 
 
 class PlivoConfig(BaseModel):
@@ -312,6 +327,16 @@ class DatabaseConfig(BaseModel):
     url: str | None = None
 
 
+class PlatformConfig(BaseModel):
+    """Scale-out platform slots (architecture v2 §5). REDIS_URL, when
+    set, backs rate limits (and later call state/queues) so they hold
+    across API replicas; unset = in-memory, single instance.
+    LOG_FORMAT=json switches to structured JSON logs for production
+    log pipelines; default text keeps local logs greppable."""
+    redis_url: str | None = None
+    log_format: str = "text"  # "text" | "json"
+
+
 class AuthConfig(BaseModel):
     # JWT signing secret — environment only (JWT_SECRET), never in
     # config.yaml or git. Unset means an ephemeral per-process secret
@@ -335,6 +360,7 @@ class Settings(BaseModel):
     reminders: ReminderConfig = Field(default_factory=ReminderConfig)
     database: DatabaseConfig = Field(default_factory=DatabaseConfig)
     auth: AuthConfig = Field(default_factory=AuthConfig)
+    platform: PlatformConfig = Field(default_factory=PlatformConfig)
 
     @classmethod
     def load(cls, path: str | Path | None = None) -> Settings:
@@ -459,6 +485,21 @@ class Settings(BaseModel):
             settings.security.cors_origins = (
                 [o.strip() for o in raw.split(",") if o.strip()]
                 if raw else [])
+        for env_name, obj, attr in (
+            ("HOSTED_LLM_BASE_URL", settings.llm, "hosted_base_url"),
+            ("HOSTED_LLM_MODEL", settings.llm, "hosted_model"),
+            ("HOSTED_LLM_API_KEY", settings.llm, "hosted_api_key"),
+            ("HOSTED_STT_BASE_URL", settings.voice, "hosted_stt_base_url"),
+            ("HOSTED_STT_MODEL", settings.voice, "hosted_stt_model"),
+            ("HOSTED_STT_API_KEY", settings.voice, "hosted_stt_api_key"),
+            ("HOSTED_TTS_BASE_URL", settings.voice, "hosted_tts_base_url"),
+            ("HOSTED_TTS_MODEL", settings.voice, "hosted_tts_model"),
+            ("HOSTED_TTS_API_KEY", settings.voice, "hosted_tts_api_key"),
+            ("REDIS_URL", settings.platform, "redis_url"),
+            ("LOG_FORMAT", settings.platform, "log_format"),
+        ):
+            if os.getenv(env_name):
+                setattr(obj, attr, os.environ[env_name])
         settings.validate_for_startup()
         return settings
 
@@ -471,22 +512,22 @@ class Settings(BaseModel):
                 "Invalid config: clinic.doctors is empty — the clinic "
                 "needs at least one doctor to take bookings."
             )
-        if self.llm.provider not in ("stub", "ollama", "gemini"):
+        if self.llm.provider not in ("stub", "ollama", "gemini", "hosted"):
             raise ValueError(
                 f"Invalid config: llm.provider {self.llm.provider!r} "
-                "(use 'stub', 'ollama' or 'gemini')."
+                "(use 'stub', 'ollama', 'gemini' or 'hosted')."
             )
-        if self.voice.stt_provider not in ("stub", "sarvam", "deepgram"):
+        if self.voice.stt_provider not in ("stub", "sarvam", "deepgram", "hosted"):
             raise ValueError(
                 f"Invalid config: voice.stt_provider "
                 f"{self.voice.stt_provider!r} "
-                "(use 'stub', 'sarvam' or 'deepgram')."
+                "(use 'stub', 'sarvam', 'deepgram' or 'hosted')."
             )
-        if self.voice.tts_provider not in ("stub", "sarvam", "kokoro"):
+        if self.voice.tts_provider not in ("stub", "sarvam", "kokoro", "hosted"):
             raise ValueError(
                 f"Invalid config: voice.tts_provider "
                 f"{self.voice.tts_provider!r} "
-                "(use 'stub', 'sarvam' or 'kokoro')."
+                "(use 'stub', 'sarvam', 'kokoro' or 'hosted')."
             )
         if self.reminders.lead_hours < 0:
             raise ValueError(

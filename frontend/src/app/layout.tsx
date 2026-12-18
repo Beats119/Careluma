@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { BRAND_NAME } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Clinic Voice Receptionist — every patient call answered",
+  title: `${BRAND_NAME} — every patient call answered`,
   description:
-    "An AI receptionist for small clinics in India. It answers every patient call, books and reschedules appointments, answers clinic questions and sends reminders — 24×7.",
+    "Careluma is an AI receptionist for small clinics. It answers every patient call, books and reschedules appointments, answers clinic questions and sends reminders — 24×7.",
 };
 
 export default function RootLayout({

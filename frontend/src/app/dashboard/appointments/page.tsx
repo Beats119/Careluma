@@ -9,7 +9,7 @@ import { BookingForm } from "@/components/booking-form";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormError, Select } from "@/components/ui/form";
-import { LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 
 export default function AppointmentsPage() {
   const [settings, setSettings] = React.useState<ClinicSettings | null>(null);
@@ -22,6 +22,7 @@ export default function AppointmentsPage() {
 
   const reload = React.useCallback(() => {
     setLoading(true);
+    setError("");
     Promise.all([
       api.getSettings(),
       api.listAppointments({
@@ -82,9 +83,15 @@ export default function AppointmentsPage() {
         </Select>
       </div>
 
-      <FormError>{error}</FormError>
-      {loading || !settings ? (
+      {settings ? <FormError>{error}</FormError> : null}
+      {loading ? (
         <LoadingState label="Loading appointments…" />
+      ) : !settings ? (
+        <ErrorState
+          title="Could not load appointments"
+          description={error || "Something went wrong while loading."}
+          onRetry={reload}
+        />
       ) : (
         <AppointmentsTable
           appointments={appointments}

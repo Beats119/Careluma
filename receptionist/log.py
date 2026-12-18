@@ -10,6 +10,7 @@ leaked log file cannot be used to contact patients.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import sys
@@ -17,9 +18,35 @@ import sys
 _FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 
 
-def setup_logging(level: int = logging.INFO) -> None:
-    logging.basicConfig(level=level, format=_FORMAT, stream=sys.stderr,
-                        force=False)
+class JsonFormatter(logging.Formatter):
+    """One JSON object per line for production log pipelines
+    (LOG_FORMAT=json). Message text passes through mask_text so a
+    phone number can never reach a log aggregator unmasked."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload = {
+            "ts": self.formatTime(record),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": mask_text(record.getMessage()),
+        }
+        request_id = getattr(record, "request_id", None)
+        if request_id:
+            payload["request_id"] = request_id
+        if record.exc_info:
+            payload["exc"] = mask_text(
+                self.formatException(record.exc_info))
+        return json.dumps(payload)
+
+
+def setup_logging(level: int = logging.INFO,
+                  log_format: str = "text") -> None:
+    handler = logging.StreamHandler(sys.stderr)
+    if log_format == "json":
+        handler.setFormatter(JsonFormatter())
+    else:
+        handler.setFormatter(logging.Formatter(_FORMAT))
+    logging.basicConfig(level=level, handlers=[handler], force=False)
 
 
 def mask_phone(phone: str | None) -> str:

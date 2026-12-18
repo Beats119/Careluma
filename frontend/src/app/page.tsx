@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TrustPilotSection } from "@/components/trust-pilot-section";
 import { ForeignFirstSection } from "@/components/foreign-first-section";
+import { BRAND_NAME } from "@/lib/brand";
 
 const FEATURES = [
   {
@@ -103,11 +104,11 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Stethoscope className="size-5" />
+              <Stethoscope className="size-5" aria-hidden="true" />
             </span>
-            Clinic Voice Receptionist
+            {BRAND_NAME}
           </Link>
-          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+          <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
             <a href="#features" className="hover:text-foreground">
               Features
             </a>
@@ -198,7 +199,7 @@ export default function LandingPage() {
                     <span className="mb-1 flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
                       <f.icon className="size-5" />
                     </span>
-                    <CardTitle>{f.title}</CardTitle>
+                    <CardTitle as="h3">{f.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm leading-relaxed text-muted-foreground">
@@ -221,7 +222,7 @@ export default function LandingPage() {
                   <span className="flex size-10 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
                     {s.n}
                   </span>
-                  <CardTitle>{s.title}</CardTitle>
+                  <CardTitle as="h3">{s.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm leading-relaxed text-muted-foreground">
@@ -259,7 +260,7 @@ export default function LandingPage() {
             <div className="mt-10 grid gap-4 md:grid-cols-2">
               <Card className="border-primary">
                 <CardHeader>
-                  <CardTitle>Clinic plan</CardTitle>
+                  <CardTitle as="h3">Clinic plan</CardTitle>
                   <p className="text-sm text-muted-foreground">
                     For one clinic, all features included.
                   </p>
@@ -297,7 +298,7 @@ export default function LandingPage() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>What the price does not include</CardTitle>
+                  <CardTitle as="h3">What the price does not include</CardTitle>
                   <p className="text-sm text-muted-foreground">
                     Billed at cost, on top of the plan.
                   </p>
@@ -353,8 +354,8 @@ export default function LandingPage() {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="flex items-center gap-2">
-            <Stethoscope className="size-4" />
-            Clinic Voice Receptionist — built with open-source tools.
+            <Stethoscope className="size-4" aria-hidden="true" />
+            {BRAND_NAME} — built with open-source tools.
           </p>
           <p>
             Prices are the current offer and may change; the setup call
